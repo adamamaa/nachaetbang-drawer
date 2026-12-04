@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Previous draft PDFs at root (keep latest 4차안 in docs/)
+/비마이에이전트_기획제안서_2차안.pdf
+/비마이에이전트_기획제안서_3차안.pdf
+/비마이에이전트_기획제안서_4차안_B안확정.pdf
+
+# OS
+.DS_Store
+Thumbs.db
