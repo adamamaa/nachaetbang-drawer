@@ -5,12 +5,19 @@
 
 ---
 
-## 📁 개발자 3명 전용 폴더 구조 (Git 충돌 최소화)
+## 📁 역할별 전용 폴더 구조 (Git 충돌 최소화)
 
-각 개발자는 **본인 전담 폴더 안에서만 작업**하면 서로 코드 충돌 없이 병렬 개발할 수 있습니다. `server.py`가 3개 폴더를 자동으로 묶어 1개의 MCP 서버로 실행합니다.
+각 팀원은 **본인 전담 폴더 안에서만 작업**하면 서로 코드·문서 충돌 없이 병렬 협업할 수 있습니다. `mcp-server/server.py`가 개발 3개 폴더를 자동으로 묶어 1개의 MCP 서버로 실행합니다.
 
 ```text
 .
+├── agent-engineer/           # 👤 에이전트 엔지니어 전담: 빌더 프롬프트 버전 관리·MCP 연결·릴리즈
+│   ├── prompt_b_plan.md
+│   └── README.md
+├── qa/                       # 👤 QA·데이터 전담: 정답지·10회 반복 재현성 테스트 로그
+│   ├── expected_answer_key.md
+│   ├── reproducibility_test_log.md
+│   └── README.md
 ├── docs/
 │   └── 비마이에이전트_기획제안서_4차안_B안확정.pdf   # 최신 기획서 (B안 확정, 팀 공유용)
 ├── mcp-server/
@@ -37,13 +44,15 @@
 
 ---
 
-## 🔧 역할별 담당 모듈
+## 🔧 역할별 담당 폴더
 
-| 담당 | 전담 폴더 | 핵심 함수 / 엔드포인트 |
+| 담당 | 전담 폴더 | 핵심 업무 |
 | :--- | :--- | :--- |
 | **개발 A** | `mcp-server/dev_a_parser/` | `parse_export` (카톡 `.txt` 파싱), `read_link` (Treg 인스타·블로그 본문) |
 | **개발 B** | `mcp-server/dev_b_judge/` | `judge_items` (확정 3분류·날짜/요일 검증), `find_place` (카카오 로컬), `make_calendar` (`.ics`·구글 캘린더) |
 | **개발 C** | `mcp-server/dev_c_infra/` | `POST /kakao-webhook`, `load_channel_items`, Cloud Run 배포 & 상시 운영 |
+| **에이전트 엔지니어** | `agent-engineer/` | 시스템 프롬프트 버전 관리, 빌더 `외부 MCP 연결`, 12/8 릴리즈 검수·배포 |
+| **QA·데이터** | `qa/` | 심사용 샘플·정답지 확정, 10회 반복 재현성 검증(10/10), 기획서↔운영 URL 일치 검수 |
 
 ---
 
