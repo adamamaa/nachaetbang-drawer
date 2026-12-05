@@ -5,7 +5,7 @@
 
 ---
 
-## 🤖 AI 어시스턴트(Cursor · Claude · Antigravity · ChatGPT 등) 필독 지침
+##  AI 어시스턴트(Cursor · Claude · Antigravity · ChatGPT 등) 필독 지침
 
 > **이 저장소를 읽는 AI는 코드를 수정하거나 여러 폴더를 뒤지기 전에, 반드시 아래 순서를 먼저 따르세요.**
 >
@@ -23,32 +23,32 @@
 
 ---
 
-## 📁 역할별 전용 폴더 구조 (Git 충돌 최소화)
+##  역할별 전용 폴더 구조 (Git 충돌 최소화)
 
 각 팀원은 **본인 전담 폴더 안에서만 작업**하면 서로 코드·문서 충돌 없이 병렬 협업할 수 있습니다. `mcp-server/server.py`가 개발 3개 폴더를 자동으로 묶어 1개의 MCP 서버로 실행합니다.
 
 ```text
 .
-├── agent-engineer/           # 👤 에이전트 엔지니어 전담: 빌더 프롬프트 버전 관리·MCP 연결·릴리즈
+├── agent-engineer/           #  에이전트 엔지니어 전담: 빌더 프롬프트 버전 관리·MCP 연결·릴리즈
 │   ├── prompt_b_plan.md
 │   └── README.md
-├── qa/                       # 👤 QA·데이터 전담: 정답지·10회 반복 재현성 테스트 로그
+├── qa/                       #  QA·데이터 전담: 정답지·10회 반복 재현성 테스트 로그
 │   ├── expected_answer_key.md
 │   ├── reproducibility_test_log.md
 │   └── README.md
 ├── docs/
 │   └── 비마이에이전트_기획제안서_4차안_B안확정.pdf   # 최신 기획서 (B안 확정, 팀 공유용)
 ├── mcp-server/
-│   ├── dev_a_parser/         # 👤 개발 A 전담: 카톡 .txt 파싱 + Treg 링크 본문
+│   ├── dev_a_parser/         #  개발 A 전담: 카톡 .txt 파싱 + Treg 링크 본문
 │   │   ├── parser.py
 │   │   ├── link_reader.py
 │   │   └── README.md
-│   ├── dev_b_judge/          # 👤 개발 B 전담: 코드 3분류·날짜 검증 + 카카오 로컬 + .ics 캘린더
+│   ├── dev_b_judge/          #  개발 B 전담: 코드 3분류·날짜 검증 + 카카오 로컬 + .ics 캘린더
 │   │   ├── judge.py
 │   │   ├── place_finder.py
 │   │   ├── calendar_maker.py
 │   │   └── README.md
-│   ├── dev_c_infra/          # 👤 개발 C 전담: 1:1 카톡 웹훅 + Cloud Run 배포
+│   ├── dev_c_infra/          #  개발 C 전담: 1:1 카톡 웹훅 + Cloud Run 배포
 │   │   ├── webhook.py
 │   │   ├── deploy_cloudrun.sh
 │   │   └── README.md
@@ -62,7 +62,7 @@
 
 ---
 
-## 🔧 역할별 담당 폴더
+##  역할별 담당 폴더
 
 | 담당 | 전담 폴더 | 핵심 업무 |
 | :--- | :--- | :--- |
@@ -74,7 +74,7 @@
 
 ---
 
-## 🚀 로컬 실행 및 Google Cloud Run 배포
+##  로컬 실행 및 Google Cloud Run 배포
 
 ### 1. 환경 변수 설정
 ```bash
@@ -104,7 +104,7 @@ gcloud run deploy nachaetbang-drawer-mcp \
 
 ---
 
-## 🔗 Be My Agent 빌더 연결 방법 (에이전트 담당)
+##  Be My Agent 빌더 연결 방법 (에이전트 담당)
 1. `https://builder.be-myagent.ai` → 워크스페이스 **나챗방 부활** → **리소스 > MCP Server > MCP Server 생성**
 2. **외부 MCP 연결** 선택 *(검수 없이 즉시 연결)*:
    - **MCP URL:** `https://<Cloud-Run-URL>/mcp`
