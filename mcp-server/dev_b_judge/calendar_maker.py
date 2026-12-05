@@ -6,44 +6,53 @@ from urllib.parse import quote
 
 def make_calendar(events: list[dict[str, str]]) -> dict[str, Any]:
     """일정 목록(title, date: YYYY-MM-DD, start_time: HH:MM 선택, description 선택)을 받아
-    전날 오전 9시 알림(VALARM)이 포함된 iCalendar(.ics) 텍스트와 구글 캘린더 추가 링크를 생성합니다.
+    전날 오전 9시(KST) 알림(VALARM)이 포함된 RFC 5545 iCalendar(.ics) 텍스트와
+    구글 캘린더 추가 링크(Asia/Seoul)를 생성합니다.
     """
     ics_lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         "PRODID:-//Nachaetbang Drawer//KR",
         "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-TIMEZONE:Asia/Seoul",
     ]
     google_links = []
 
     for ev in events:
-        title = ev.get("title", "나챗방 일정")
-        dt_str = ev["date"]
-        start_time = ev.get("start_time", "10:00")
-        desc = ev.get("description", "나챗방 서랍 비서에서 생성된 일정")
+        title = (ev.get("title") or "나챗방 일정").strip()
+        dt_str = ev["date"].strip()
+        start_time = (ev.get("start_time") or "10:00").strip()
+        desc = (ev.get("description") or "나챗방 서랍 비서에서 생성된 일정").strip()
 
         dt_obj = datetime.strptime(f"{dt_str} {start_time}", "%Y-%m-%d %H:%M")
         end_obj = dt_obj + timedelta(hours=1)
-        alarm_obj = datetime.strptime(dt_str, "%Y-%m-%d") - timedelta(days=1)
-        alarm_dt = alarm_obj.replace(hour=9, minute=0)
 
-        dtstart = dt_obj.strftime("%Y%m%dT%H%M00")
-        dtend = end_obj.strftime("%Y%m%dT%H%M00")
-        # Convert KST(UTC+9) 09:00 to UTC 00:00 for RFC 5545 absolute TRIGGER
-        trigger_utc = (alarm_dt - timedelta(hours=9)).strftime("%Y%m%dT%H%M00Z")
+        # Previous day 09:00 KST -> UTC (00:00Z) for exact cross-client alarm
+        alarm_kst = datetime.strptime(dt_str, "%Y-%m-%d") - timedelta(days=1)
+        alarm_kst = alarm_kst.replace(hour=9, minute=0)
+        trigger_utc = (alarm_kst - timedelta(hours=9)).strftime("%Y%m%dT%H%M00Z")
 
-        uid = hashlib.sha256(f"{title}-{dtstart}".encode("utf-8")).hexdigest()[:12]
+        # Deterministic DTSTAMP based on event date so .ics is byte-identical across runs
+        dtstamp_utc = (dt_obj - timedelta(hours=9)).strftime("%Y%m%dT%H%M00Z")
+        dtstart_utc = dtstamp_utc
+        dtend_utc = (end_obj - timedelta(hours=9)).strftime("%Y%m%dT%H%M00Z")
+        dtstart_local = dt_obj.strftime("%Y%m%dT%H%M00")
+        dtend_local = end_obj.strftime("%Y%m%dT%H%M00")
+
+        uid = hashlib.sha256(f"{title}-{dtstart_local}".encode("utf-8")).hexdigest()[:12]
         ics_lines.extend(
             [
                 "BEGIN:VEVENT",
                 f"UID:{uid}@nachaetbang",
+                f"DTSTAMP:{dtstamp_utc}",
                 f"SUMMARY:{title}",
                 f"DESCRIPTION:{desc}",
-                f"DTSTART;TZID=Asia/Seoul:{dtstart}",
-                f"DTEND;TZID=Asia/Seoul:{dtend}",
+                f"DTSTART:{dtstart_utc}",
+                f"DTEND:{dtend_utc}",
                 "BEGIN:VALARM",
                 "ACTION:DISPLAY",
-                f"DESCRIPTION:{title} 하루 전 알림",
+                f"DESCRIPTION:{title} 하루 전 오전 9시 알림",
                 f"TRIGGER;VALUE=DATE-TIME:{trigger_utc}",
                 "END:VALARM",
                 "END:VEVENT",
@@ -52,7 +61,10 @@ def make_calendar(events: list[dict[str, str]]) -> dict[str, Any]:
 
         g_url = (
             "https://calendar.google.com/calendar/render?action=TEMPLATE"
-            f"&text={quote(title)}&dates={dtstart}/{dtend}&details={quote(desc)}"
+            f"&text={quote(title)}"
+            f"&dates={dtstart_local}/{dtend_local}"
+            "&ctz=Asia/Seoul"
+            f"&details={quote(desc)}"
         )
         google_links.append({"title": title, "date": dt_str, "google_calendar_url": g_url})
 

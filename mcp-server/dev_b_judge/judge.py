@@ -8,29 +8,67 @@ URL_RE = re.compile(r"https?://\S+")
 # In-memory cache keyed by file SHA-256 hash for deterministic replay
 RESULT_CACHE: dict[str, dict[str, Any]] = {}
 
+AMBIGUOUS_TOKENS = [
+    "아니면",
+    "또는",
+    "월말",
+    "월초",
+    "중순",
+    "초순",
+    "하순",
+    "내년",
+    "다음주",
+    "다음 주",
+    "이번주",
+    "이번 주",
+    "다음달",
+    "다음 달",
+    "조만간",
+    "쯤",
+]
+
 
 def _parse_deterministic_date(
     date_expr: str | None, base_dt: date
 ) -> tuple[date | None, str | None]:
-    """확정 날짜 파싱 및 확인 필요 사유 반환."""
+    """확정 날짜 파싱 및 확인 필요 사유 반환.
+    - 요일이 함께 표기된 경우 실제 달력 요일과 대조해 불일치 탐지
+    - 애매한 표현('월말', '12/24 아니면 25', '내년 3월' 등)은 확인 필요로 분리
+    """
     if not date_expr:
         return None, None
     expr = date_expr.strip()
 
-    if any(tok in expr for tok in ["아니면", "월말", "중순", "초순", "내년", "다음주", "이번주"]):
-        if "아니면" in expr:
-            return None, f"후보 날짜 여러 개 ({expr})"
-        return None, f"날짜 표현이 애매함 ({expr})"
+    # Check multiple candidate dates (e.g., "12/24 아니면 25", "12/24 또는 25")
+    if "아니면" in expr or "또는" in expr or re.search(r"\d{1,2}/\d{1,2}\s*[,~]\s*\d{1,2}/\d{1,2}", expr):
+        return None, f"후보 날짜 여러 개 ({expr})"
 
-    m_full = re.search(r"(\d{4})[./-](\d{1,2})[./-](\d{1,2})", expr)
+    # Explicit YYYY/M/D or YYYY-M-D or YYYY.M.D (+ optional weekday)
+    m_full = re.search(
+        r"(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:\s*\(?([월화수목금토일])\)?)?", expr
+    )
     if m_full:
+        year, month, day = int(m_full.group(1)), int(m_full.group(2)), int(m_full.group(3))
+        wd = m_full.group(4)
         try:
-            dt = date(int(m_full.group(1)), int(m_full.group(2)), int(m_full.group(3)))
-            return dt, None
+            dt = date(year, month, day)
         except ValueError:
             return None, f"유효하지 않은 날짜 ({expr})"
+        if wd:
+            actual_wd = WEEKDAY_KO[dt.weekday()]
+            if actual_wd != wd:
+                return None, f"날짜와 요일 불일치 ({year}/{month}/{day}은 {actual_wd}요일, 표기: {wd})"
+        return dt, None
 
-    m_md = re.search(r"(\d{1,2})\s*(?:/|월\s*)(\d{1,2})일?(?:\s*\(?([월화수목금토일])\)?)?", expr)
+    # Check ambiguous expressions before M/D matching
+    for tok in AMBIGUOUS_TOKENS:
+        if tok in expr:
+            return None, f"날짜 표현이 애매함 ({expr})"
+
+    # M/D or M월 D일 (+ optional weekday check)
+    m_md = re.search(
+        r"(\d{1,2})\s*(?:/|월\s*)(\d{1,2})일?(?:\s*\(?([월화수목금토일])\)?)?", expr
+    )
     if m_md:
         month, day, wd = int(m_md.group(1)), int(m_md.group(2)), m_md.group(3)
         try:
@@ -51,7 +89,7 @@ def judge_items(
     extracted_items: list[dict[str, Any]],
     file_hash: str = "",
 ) -> dict[str, Any]:
-    """AI가 추출한 항목 목록(id, saved_on, text, place_name, date_expr, urls)을 받아
+    """AI가 추출한 항목 목록(id, saved_on, text, place_name, place_id, date_expr, urls)을 받아
     코드 규칙으로 3분류(장소·일정·기타), 날짜 확정, 확인 필요, 잊은 것 점검표를 결정론적으로 계산합니다.
     """
     if file_hash and file_hash in RESULT_CACHE:
@@ -70,9 +108,11 @@ def judge_items(
         saved_on = item.get("saved_on") or base_date
         text = (item.get("text") or "").strip()
         place_name = (item.get("place_name") or "").strip() or None
+        place_id = (item.get("place_id") or "").strip() or None
         date_expr = (item.get("date_expr") or "").strip() or None
         urls = item.get("urls") or URL_RE.findall(text)
 
+        # 1) Link-only line check
         stripped_no_url = URL_RE.sub("", text).strip()
         if urls and not stripped_no_url and not place_name and not date_expr:
             needs_check.append(
@@ -81,6 +121,7 @@ def judge_items(
             others.append({"id": item_id, "saved_on": saved_on, "text": text, "urls": urls})
             continue
 
+        # 2) Deterministic date resolution & weekday verification
         resolved_dt, check_reason = _parse_deterministic_date(date_expr, base_dt)
         if check_reason:
             needs_check.append({"id": item_id, "text": text, "reason": check_reason})
@@ -103,34 +144,45 @@ def judge_items(
                 }
             )
         elif place_name:
-            norm_key = re.sub(r"\s+", "", place_name).lower()
+            # Merge duplicates by Kakao place_id first, fallback to normalized place_name
+            norm_name = re.sub(r"\s+", "", place_name).lower()
+            dedup_key = f"id:{place_id}" if place_id else f"name:{norm_name}"
             saved_dt = date.fromisoformat(saved_on)
             days_old = (base_dt - saved_dt).days
-            if norm_key in seen_places:
-                seen_places[norm_key]["duplicate_count"] += 1
+            if dedup_key in seen_places:
+                existing = seen_places[dedup_key]
+                existing["duplicate_count"] += 1
+                # Keep earliest saved_on to accurately reflect how long it was forgotten
+                if saved_on < existing["saved_on"]:
+                    existing["saved_on"] = saved_on
+                    existing["days_old"] = days_old
+                    existing["forgotten_3weeks"] = days_old >= 21
             else:
                 entry = {
                     "id": item_id,
                     "saved_on": saved_on,
+                    "place_id": place_id,
                     "place_name": place_name,
                     "text": text,
                     "days_old": days_old,
                     "forgotten_3weeks": days_old >= 21,
                     "duplicate_count": 1,
                 }
-                seen_places[norm_key] = entry
+                seen_places[dedup_key] = entry
                 places.append(entry)
         else:
             others.append({"id": item_id, "saved_on": saved_on, "text": text, "urls": urls})
 
-    schedules.sort(key=lambda x: x["d_day"])
+    schedules.sort(key=lambda x: (x["d_day"], x["id"] or 0))
     past_schedules = [s for s in schedules if s["d_day"] < 0]
     urgent_7days = [s for s in schedules if 0 <= s["d_day"] <= 7]
     upcoming_schedules = [s for s in schedules if s["d_day"] > 7]
     forgotten_places = sorted(
-        [p for p in places if p["forgotten_3weeks"]], key=lambda x: x["saved_on"]
+        [p for p in places if p["forgotten_3weeks"]],
+        key=lambda x: (x["saved_on"], x["id"] or 0),
     )
 
+    # Next Saturday after base_date for deterministic "다시 보기" schedule
     days_until_sat = (5 - base_dt.weekday()) % 7
     if days_until_sat == 0:
         days_until_sat = 7
