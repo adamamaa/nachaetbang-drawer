@@ -77,6 +77,17 @@ class ParseExportTests(unittest.TestCase):
             [("2026-12-03", "메모"), ("2026-12-04", "다음 날 메모")],
         )
 
+    def test_date_in_message_body_does_not_override_export_header(self):
+        result = parse_export(
+            "나와의 채팅\n"
+            "저장한 날짜 : 2026년 12월 5일 오전 9:00\n"
+            "2026년 12월 4일 금요일\n"
+            "오후 2:10, 나 : 이전 파일 메모\n"
+            "저장한 날짜 : 2030-01-01"
+        )
+        self.assertEqual(result["base_date"], "2026-12-05")
+        self.assertEqual(result["items"][0]["text"], "이전 파일 메모\n저장한 날짜 : 2030-01-01")
+
     def test_mac_csv_keeps_quoted_multiline_messages(self):
         result = parse_export(
             '\ufeffDate,User,Message\r\n'

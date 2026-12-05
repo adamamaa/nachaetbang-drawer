@@ -55,10 +55,18 @@ def _request_target(url: str) -> tuple[str, str] | None:
 def _instagram_caption(payload: dict[str, Any]) -> str | None:
     try:
         edges = payload["data"]["xdt_shortcode_media"]["edge_media_to_caption"]["edges"]
-        captions = [edge["node"]["text"].strip() for edge in edges if isinstance(edge["node"]["text"], str)]
     except (KeyError, TypeError):
         return None
-    return "\n".join(filter(None, captions)) or None
+    if not isinstance(edges, list):
+        return None
+
+    captions = []
+    for edge in edges:
+        node = edge.get("node") if isinstance(edge, dict) else None
+        text = node.get("text") if isinstance(node, dict) else None
+        if isinstance(text, str) and (caption := text.strip()):
+            captions.append(caption)
+    return "\n".join(captions) or None
 
 
 def _web_markdown(payload: dict[str, Any]) -> str | None:

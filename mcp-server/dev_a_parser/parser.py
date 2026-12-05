@@ -23,9 +23,9 @@ DATE_DIVIDERS = (
     re.compile(rf"{ENGLISH_WEEKDAY}{ENGLISH_DATE_FIELDS}", re.IGNORECASE),
 )
 SAVED_DATE_PATTERNS = (
-    re.compile(rf"^저장한 날짜\s*:\s*{ISO_DATE_FIELDS}\b", re.MULTILINE),
-    re.compile(rf"^저장한 날짜\s*:\s*{DATE_FIELDS}", re.MULTILINE),
-    re.compile(rf"^Date Saved\s*:\s*{ENGLISH_DATE_FIELDS}\b", re.IGNORECASE | re.MULTILINE),
+    re.compile(rf"저장한 날짜\s*:\s*{ISO_DATE_FIELDS}\b"),
+    re.compile(rf"저장한 날짜\s*:\s*{DATE_FIELDS}"),
+    re.compile(rf"Date Saved\s*:\s*{ENGLISH_DATE_FIELDS}\b", re.IGNORECASE),
 )
 EXPORT_TITLE_RE = re.compile(
     r"(?:나와의 채팅|.+\s+카카오톡 대화|KakaoTalk Chats with .+|Talk_\d[^\r\n]*\.txt)", re.IGNORECASE
@@ -72,6 +72,18 @@ def _matched_date(match: re.Match[str]) -> str | None:
         return date(int(match["year"]), month_number, int(match["day"])).isoformat()
     except (KeyError, ValueError):
         return None
+
+
+def _saved_date_from_header(text: str) -> str | None:
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or EXPORT_TITLE_RE.fullmatch(line):
+            continue
+        for pattern in SAVED_DATE_PATTERNS:
+            if match := pattern.match(line):
+                return _matched_date(match)
+        break
+    return None
 
 
 def _append_item(items: list[dict[str, Any]], saved_on: str, text: str) -> None:
@@ -123,8 +135,7 @@ def parse_export(raw_text: str = "", use_sample: bool = False) -> dict[str, Any]
 
     file_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
     export_text = text.removeprefix("\ufeff")
-    saved_match = next((match for pattern in SAVED_DATE_PATTERNS if (match := pattern.search(export_text))), None)
-    saved_date = (_matched_date(saved_match) if saved_match else None) or datetime.now(KST).date().isoformat()
+    saved_date = _saved_date_from_header(export_text) or datetime.now(KST).date().isoformat()
     items = _parse_mac_csv(export_text)
     if items is None:
         items = _parse_text_messages(export_text, saved_date)

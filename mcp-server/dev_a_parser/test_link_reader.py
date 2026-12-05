@@ -35,7 +35,7 @@ class ReadLinkTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(request.url.params["url"], canonical)
             self.assertEqual(request.headers["X-Treg-Token"], "test-token")
             return httpx.Response(200, json={"data": {"xdt_shortcode_media": {
-                "edge_media_to_caption": {"edges": [{"node": {"text": "행사 안내 🎉"}}]},
+                "edge_media_to_caption": {"edges": [None, {"node": {}}, {"node": {"text": "행사 안내 🎉"}}]},
                 "edge_media_to_comment": {"edges": [{"node": {"text": "댓글 제외"}}]},
             }}})
 
