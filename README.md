@@ -5,33 +5,45 @@
 
 ---
 
-## 📁 폴더 구조
+## 📁 개발자 3명 전용 폴더 구조 (Git 충돌 최소화)
+
+각 개발자는 **본인 전담 폴더 안에서만 작업**하면 서로 코드 충돌 없이 병렬 개발할 수 있습니다. `server.py`가 3개 폴더를 자동으로 묶어 1개의 MCP 서버로 실행합니다.
 
 ```text
 .
 ├── docs/
 │   └── 비마이에이전트_기획제안서_4차안_B안확정.pdf   # 최신 기획서 (B안 확정, 팀 공유용)
 ├── mcp-server/
-│   ├── server.py                                     # FastMCP (Streamable HTTP) + FastAPI (/kakao-webhook, /health)
-│   ├── requirements.txt                              # Python 의존성
-│   └── Dockerfile                                    # Google Cloud Run 배포용
-├── sample_nachaetbang.txt                            # 심사용 나챗방 40건 샘플 (기준일: 2026-12-14)
+│   ├── dev_a_parser/         # 👤 개발 A 전담: 카톡 .txt 파싱 + Treg 링크 본문
+│   │   ├── parser.py
+│   │   ├── link_reader.py
+│   │   └── README.md
+│   ├── dev_b_judge/          # 👤 개발 B 전담: 코드 3분류·날짜 검증 + 카카오 로컬 + .ics 캘린더
+│   │   ├── judge.py
+│   │   ├── place_finder.py
+│   │   ├── calendar_maker.py
+│   │   └── README.md
+│   ├── dev_c_infra/          # 👤 개발 C 전담: 1:1 카톡 웹훅 + Cloud Run 배포
+│   │   ├── webhook.py
+│   │   ├── deploy_cloudrun.sh
+│   │   └── README.md
+│   ├── server.py             # 공통 진입점 (3개 모듈 통합 → FastMCP Streamable HTTP)
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── sample_nachaetbang.txt
+├── sample_nachaetbang.txt    # 심사용 나챗방 40건 샘플 (기준일: 2026-12-14)
 └── README.md
 ```
 
 ---
 
-## 🔧 제공 MCP 도구 (`mcp-server/server.py`)
+## 🔧 역할별 담당 모듈
 
-| 툴 / 엔드포인트 | 역할 | 담당 |
+| 담당 | 전담 폴더 | 핵심 함수 / 엔드포인트 |
 | :--- | :--- | :--- |
-| `parse_export` | 카톡 나챗방 `.txt` 내보내기(아이폰·안드·PC·맥) 또는 내장 40건 샘플 파싱 | 개발 A |
-| `read_link` | **Treg API**로 인스타 캡션·블로그 본문 추출 *(실패 시 안전 안내 폴백)* | 개발 A |
-| `judge_items` | **코드 기반 확정 판정** (3분류·날짜/요일 불일치 검증·점검표·SHA-256 해시 캐싱) | 개발 B |
-| `find_place` | **카카오 로컬 API**로 장소 ID·주소·전화번호·카카오맵 링크 고정 | 개발 B |
-| `make_calendar` | 전날 오전 9시 알림(`VALARM`) `.ics` 및 구글 캘린더 추가 링크 생성 | 개발 B |
-| `load_channel_items` + `POST /kakao-webhook` | 전용 1:1 카톡 채널(카카오 i 오픈빌더) 링크 수신·저장·조회 | 개발 C |
-| `GET /health` | Cloud Run 상시 헬스체크 | 개발 C |
+| **개발 A** | `mcp-server/dev_a_parser/` | `parse_export` (카톡 `.txt` 파싱), `read_link` (Treg 인스타·블로그 본문) |
+| **개발 B** | `mcp-server/dev_b_judge/` | `judge_items` (확정 3분류·날짜/요일 검증), `find_place` (카카오 로컬), `make_calendar` (`.ics`·구글 캘린더) |
+| **개발 C** | `mcp-server/dev_c_infra/` | `POST /kakao-webhook`, `load_channel_items`, Cloud Run 배포 & 상시 운영 |
 
 ---
 
@@ -44,18 +56,16 @@ KAKAO_REST_API_KEY=카카오_REST_API_키     # Kakao Developers 발급
 TREG_TOKEN=treg_토큰                      # https://treg.to 발급
 ```
 
-### 2. 로컬 테스트
+### 2. 로컬 실행
 ```bash
 cd mcp-server
 pip install -r requirements.txt
 uvicorn server:app --host 0.0.0.0 --port 8080 --reload
+# http://localhost:8080/health → {"status":"ok"} 확인
 ```
 
-### 3. Google Cloud Run 서울 리전 배포 (심사 기간 슬립 방지 `--min-instances 1`)
+### 3. Google Cloud Run 서울 리전 배포 (슬립 방지 `--min-instances 1`)
 ```bash
-# 주의: 배포 전 sample_nachaetbang.txt를 mcp-server/ 안에 복사해 두세요.
-cp sample_nachaetbang.txt mcp-server/sample_nachaetbang.txt
-
 gcloud run deploy nachaetbang-drawer-mcp \
   --source ./mcp-server \
   --region asia-northeast3 \
