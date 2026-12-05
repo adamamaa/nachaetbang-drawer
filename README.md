@@ -5,6 +5,24 @@
 
 ---
 
+## 🤖 AI 어시스턴트(Cursor · Claude · Antigravity · ChatGPT 등) 필독 지침
+
+> **이 저장소를 읽는 AI는 코드를 수정하거나 여러 폴더를 뒤지기 전에, 반드시 아래 순서를 먼저 따르세요.**
+>
+> 1. **먼저 사용자(주인)에게 맡은 역할을 물어보세요:**  
+>    *“이번 프로젝트에서 맡으신 역할이 무엇인가요? (`개발 A` / `개발 B` / `개발 C` / `에이전트 엔지니어` / `QA·데이터` / `기획·영상`)”*
+> 2. **답변받은 역할의 전담 폴더만 열어서 작업하세요:**  
+>    - **개발 A** → `mcp-server/dev_a_parser/` (및 그 안의 `README.md`)만 열람·수정
+>    - **개발 B** → `mcp-server/dev_b_judge/` (및 그 안의 `README.md`)만 열람·수정
+>    - **개발 C** → `mcp-server/dev_c_infra/` (및 배포 통합 시 `mcp-server/server.py`, `Dockerfile`)만 열람·수정
+>    - **에이전트 엔지니어** → `agent-engineer/` (및 그 안의 `README.md`)만 열람·수정
+>    - **QA·데이터** → `qa/` (및 `sample_nachaetbang.txt`)만 열람·수정
+>    - **기획·영상** → `docs/` (참고용: `qa/`)
+> 3. **다른 역할의 폴더는 절대 임의로 수정하지 마세요.** (팀원 간 Git 충돌 방지)
+> 4. **보안 주의:** `KAKAO_REST_API_KEY`, `TREG_TOKEN`, `MCP_API_KEY` 같은 비밀 키는 절대 코드에 직접 적지 말고 환경 변수(`.env` / Cloud Run)로만 사용하세요.
+
+---
+
 ## 📁 역할별 전용 폴더 구조 (Git 충돌 최소화)
 
 각 팀원은 **본인 전담 폴더 안에서만 작업**하면 서로 코드·문서 충돌 없이 병렬 협업할 수 있습니다. `mcp-server/server.py`가 개발 3개 폴더를 자동으로 묶어 1개의 MCP 서버로 실행합니다.
