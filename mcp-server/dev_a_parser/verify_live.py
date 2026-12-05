@@ -12,6 +12,7 @@ from .parser import parse_export
 
 SAMPLE_MESSAGE = "개발 A 확인 🎉\nhttps://example.com/dev-a-check"
 SAMPLE_URL = "https://example.com/dev-a-check"
+PLATFORMS = ("iphone", "android", "pc", "mac")
 
 
 def verify_export(platform: str, path: Path) -> bool:
@@ -62,10 +63,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--links", nargs=5, metavar="URL",
                         help="공개 인스타 게시물 3개와 공개 블로그 글 2개를 입력합니다. Treg 실호출이 발생합니다.")
-    for platform in ("iphone", "android", "pc"):
+    for platform in PLATFORMS:
         parser.add_argument(f"--{platform}", type=Path, metavar="FILE")
     args = parser.parse_args()
-    exports = {platform: getattr(args, platform) for platform in ("iphone", "android", "pc")}
+    exports = {platform: getattr(args, platform) for platform in PLATFORMS}
     if not args.links and not any(exports.values()):
         parser.print_help()
         return 2
