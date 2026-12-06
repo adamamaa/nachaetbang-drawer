@@ -29,11 +29,12 @@ AMBIGUOUS_TOKENS = [
 
 
 def _parse_deterministic_date(
-    date_expr: str | None, base_dt: date
+    date_expr: str | None, base_dt: date, saved_dt: date | None = None
 ) -> tuple[date | None, str | None]:
     """확정 날짜 파싱 및 확인 필요 사유 반환.
     - 요일이 함께 표기된 경우 실제 달력 요일과 대조해 불일치 탐지
     - 애매한 표현('월말', '12/24 아니면 25', '내년 3월' 등)은 확인 필요로 분리
+    - 연도 없는 M/D가 저장일(saved_dt)보다 60일 초과 앞서면 다음 해 일정으로 보정 (예: 12월에 적은 '1/10')
     """
     if not date_expr:
         return None, None
@@ -71,14 +72,28 @@ def _parse_deterministic_date(
     )
     if m_md:
         month, day, wd = int(m_md.group(1)), int(m_md.group(2)), m_md.group(3)
+        ref_dt = saved_dt or base_dt
+        year = ref_dt.year
         try:
-            dt = date(base_dt.year, month, day)
+            dt = date(year, month, day)
         except ValueError:
-            return None, f"유효하지 않은 날짜 ({expr})"
+            if month == 2 and day == 29:
+                try:
+                    dt = date(year + 1, 2, 29)
+                    year += 1
+                except ValueError:
+                    return None, f"유효하지 않은 날짜 ({expr})"
+            else:
+                return None, f"유효하지 않은 날짜 ({expr})"
+        if (ref_dt - dt).days > 60:
+            try:
+                dt = date(year + 1, month, day)
+            except ValueError:
+                return None, f"유효하지 않은 날짜 ({expr})"
         if wd:
             actual_wd = WEEKDAY_KO[dt.weekday()]
             if actual_wd != wd:
-                return None, f"날짜와 요일 불일치 ({month}/{day}은 {actual_wd}요일, 표기: {wd})"
+                return None, f"날짜와 요일 불일치 ({dt.year}/{month}/{day}은 {actual_wd}요일, 표기: {wd})"
         return dt, None
 
     return None, f"날짜 해석 불가 ({expr})"
@@ -122,7 +137,10 @@ def judge_items(
             continue
 
         # 2) Deterministic date resolution & weekday verification
-        resolved_dt, check_reason = _parse_deterministic_date(date_expr, base_dt)
+        saved_dt = date.fromisoformat(saved_on)
+        resolved_dt, check_reason = _parse_deterministic_date(
+            date_expr, base_dt, saved_dt=saved_dt
+        )
         if check_reason:
             needs_check.append({"id": item_id, "text": text, "reason": check_reason})
 

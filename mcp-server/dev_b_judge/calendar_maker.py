@@ -4,6 +4,17 @@ from typing import Any
 from urllib.parse import quote
 
 
+def _escape_ics_text(value: str) -> str:
+    """RFC 5545 TEXT 이스케이프: 줄바꿈·백슬래시·세미콜론·쉼표를 변환해 여러 줄 제목에서도 .ics 파싱 오류를 방지합니다."""
+    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+    return (
+        normalized.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+    )
+
+
 def make_calendar(events: list[dict[str, str]]) -> dict[str, Any]:
     """일정 목록(title, date: YYYY-MM-DD, start_time: HH:MM 선택, description 선택)을 받아
     전날 오전 9시(KST) 알림(VALARM)이 포함된 RFC 5545 iCalendar(.ics) 텍스트와
@@ -24,6 +35,7 @@ def make_calendar(events: list[dict[str, str]]) -> dict[str, Any]:
         dt_str = ev["date"].strip()
         start_time = (ev.get("start_time") or "10:00").strip()
         desc = (ev.get("description") or "나챗방 서랍 비서에서 생성된 일정").strip()
+        g_title = " ".join(line.strip() for line in title.splitlines() if line.strip()) or "나챗방 일정"
 
         dt_obj = datetime.strptime(f"{dt_str} {start_time}", "%Y-%m-%d %H:%M")
         end_obj = dt_obj + timedelta(hours=1)
@@ -41,18 +53,21 @@ def make_calendar(events: list[dict[str, str]]) -> dict[str, Any]:
         dtend_local = end_obj.strftime("%Y%m%dT%H%M00")
 
         uid = hashlib.sha256(f"{title}-{dtstart_local}".encode("utf-8")).hexdigest()[:12]
+        ics_title = _escape_ics_text(title)
+        ics_desc = _escape_ics_text(desc)
+        ics_alarm_desc = _escape_ics_text(f"{g_title} 하루 전 오전 9시 알림")
         ics_lines.extend(
             [
                 "BEGIN:VEVENT",
                 f"UID:{uid}@nachaetbang",
                 f"DTSTAMP:{dtstamp_utc}",
-                f"SUMMARY:{title}",
-                f"DESCRIPTION:{desc}",
+                f"SUMMARY:{ics_title}",
+                f"DESCRIPTION:{ics_desc}",
                 f"DTSTART:{dtstart_utc}",
                 f"DTEND:{dtend_utc}",
                 "BEGIN:VALARM",
                 "ACTION:DISPLAY",
-                f"DESCRIPTION:{title} 하루 전 오전 9시 알림",
+                f"DESCRIPTION:{ics_alarm_desc}",
                 f"TRIGGER;VALUE=DATE-TIME:{trigger_utc}",
                 "END:VALARM",
                 "END:VEVENT",
@@ -61,12 +76,12 @@ def make_calendar(events: list[dict[str, str]]) -> dict[str, Any]:
 
         g_url = (
             "https://calendar.google.com/calendar/render?action=TEMPLATE"
-            f"&text={quote(title)}"
+            f"&text={quote(g_title)}"
             f"&dates={dtstart_local}/{dtend_local}"
             "&ctz=Asia/Seoul"
             f"&details={quote(desc)}"
         )
-        google_links.append({"title": title, "date": dt_str, "google_calendar_url": g_url})
+        google_links.append({"title": g_title, "date": dt_str, "google_calendar_url": g_url})
 
     ics_lines.append("END:VCALENDAR")
     return {

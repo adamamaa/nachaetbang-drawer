@@ -119,7 +119,7 @@ app = FastAPI(title="나챗방 서랍 MCP 서버", lifespan=mcp_app.lifespan)
 app.include_router(webhook_router)
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
     return {
         "status": "ok",

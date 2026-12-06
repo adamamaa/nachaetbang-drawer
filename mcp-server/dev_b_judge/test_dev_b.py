@@ -35,6 +35,14 @@ def test_date_edge_cases():
     dt, reason = _parse_deterministic_date("2027/1/11", base)
     assert dt == date(2027, 1, 11) and reason is None, f"연도 지정 날짜 실패: {dt}, {reason}"
 
+    # 6) Yearless next-year date saved in December (e.g. "1/10" -> 2027-01-10, Sunday)
+    dt, reason = _parse_deterministic_date("1/10(일)", base, saved_dt=date(2026, 12, 6))
+    assert dt == date(2027, 1, 10) and reason is None, f"연도 생략 내년 날짜 보정 실패: {dt}, {reason}"
+
+    # 7) Recent past date within 60 days stays in current year (e.g. saved 12/10, "12/5")
+    dt, reason = _parse_deterministic_date("12/5", base, saved_dt=date(2026, 12, 10))
+    assert dt == date(2026, 12, 5) and reason is None, f"최근 지난 날짜 유지 실패: {dt}, {reason}"
+
     print("[PASS] test_date_edge_cases")
 
 
@@ -67,14 +75,17 @@ def test_judge_and_dedup():
 def test_calendar_determinism():
     events = [
         {"title": "성수 연말 빈티지 팝업", "date": "2026-12-18"},
-        {"title": "다시 보기: 런던베이글뮤지엄 안국", "date": "2026-12-19", "start_time": "11:00"},
+        {"title": "다시 보기: 런던베이글뮤지엄 안국, 성수 어니언 카페", "date": "2026-12-19", "start_time": "11:00"},
+        {"title": "12/20 회식\n강남역 7시; 회비지참", "date": "2026-12-20"},
     ]
     runs = [make_calendar(events)["ics_content"] for _ in range(5)]
     assert len(set(runs)) == 1, "5회 .ics 바이트 동일성 실패"
     assert "TRIGGER;VALUE=DATE-TIME:20261217T000000Z" in runs[0], "전날 오전 9시 KST(00:00Z) 알림 누락"
+    assert "SUMMARY:12/20 회식\\n강남역 7시\\; 회비지참\r\n" in runs[0], "RFC 5545 줄바꿈/특수문자 이스케이프 실패"
+    assert "SUMMARY:다시 보기: 런던베이글뮤지엄 안국\\, 성수 어니언 카페\r\n" in runs[0], "RFC 5545 쉼표 이스케이프 실패"
     assert "ctz=Asia/Seoul" in make_calendar(events)["google_calendar_links"][0]["google_calendar_url"]
 
-    print("[PASS] test_calendar_determinism (5회 바이트 동일 확인)")
+    print("[PASS] test_calendar_determinism (5회 바이트 동일 및 RFC 5545 이스케이프 확인)")
 
 
 async def test_place_finder():
