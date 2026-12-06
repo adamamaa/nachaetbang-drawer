@@ -90,7 +90,9 @@ def _clean_text_snippet(text: str, max_len: int = 1200) -> str:
 
 @mcp.tool()
 async def read_link(url: str) -> str:
-    """Treg API로 인스타·스레드·X 게시물 캡션이나 블로그/웹 본문을 불러옵니다."""
+    """링크 내용을 불러옵니다: 인스타·스레드·X 게시물 캡션과 블로그/웹 본문(Treg), 유튜브 영상 제목·채널명(oEmbed).
+    네이버·카카오·구글 지도 링크는 지도 페이지를 열지 않고 지도 종류(구글은 장소명)만 알려 주므로,
+    가게 이름은 같은 메시지 내용에서 찾아 find_place로 확인하세요."""
     res = await _read_link(url=url)
     if isinstance(res, dict) and res.get("status") == "ok" and isinstance(res.get("content"), str):
         res = {**res, "content": _clean_text_snippet(res["content"])}
