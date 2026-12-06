@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from typing import Optional
 
 from fastapi import FastAPI, Request
@@ -77,10 +78,23 @@ async def find_place(place_name: str) -> str:
     return _compact(await _find_place(place_name=place_name))
 
 
+def _clean_text_snippet(text: str, max_len: int = 1200) -> str:
+    """Remove raw markdown link syntax and excessive whitespace so tool output never breaks markdown tables."""
+    # Replace [label](url) with just label
+    cleaned = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    # Remove leftover broken markdown link fragments like [Sign in](https://...
+    cleaned = re.sub(r"\[[^\]]*\]\([^\s)]*", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned[:max_len]
+
+
 @mcp.tool()
 async def read_link(url: str) -> str:
     """Treg API로 인스타·스레드·X 게시물 캡션이나 블로그/웹 본문을 불러옵니다."""
-    return _compact(await _read_link(url=url))
+    res = await _read_link(url=url)
+    if isinstance(res, dict) and res.get("status") == "ok" and isinstance(res.get("content"), str):
+        res = {**res, "content": _clean_text_snippet(res["content"])}
+    return _compact(res)
 
 
 @mcp.tool()
