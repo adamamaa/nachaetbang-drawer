@@ -191,3 +191,87 @@ class ReadLinkTests(unittest.IsolatedAsyncioTestCase):
         with self.mock_client(lambda request: next(responses)):
             self.assertEqual((await link_reader.read_link(url))["status"], "fallback")
             self.assertEqual((await link_reader.read_link(url))["content"], "유튜브 영상: 다시 공개된 영상")
+
+    async def test_naver_kakao_and_daum_map_links_are_labeled_without_requests(self):
+        def unexpected(request):
+            self.fail(f"Unexpected request to {request.url}")
+
+        cases = {
+            "https://map.naver.com/p/entry/place/16334467": "네이버 지도",
+            "https://m.place.naver.com/restaurant/16334467/home": "네이버 지도",
+            "https://place.map.kakao.com/1301585708": "카카오맵",
+            "https://map.daum.net/?itemId=1301585708": "카카오맵",
+        }
+        with patch.dict(os.environ, {"TREG_TOKEN": ""}), self.mock_client(unexpected):
+            for url, service in cases.items():
+                self.assertEqual(await link_reader.read_link(url), {
+                    "url": url, "status": "ok", "content": link_reader.MAP_LABEL.format(service),
+                })
+
+    async def test_map_short_links_read_only_the_redirect_header(self):
+        google_place = (
+            "https://www.google.com/maps/place/%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C+"
+            "%EC%88%98%EC%84%B1%EA%B5%AC+%EB%B2%94%EC%96%B4%EC%B2%9C%EB%A1%9C+151-6+%EB%A1%9C%EC%8F%98/data=!4m2"
+        )
+        redirects = {
+            "naver.me": "https://map.naver.com?app=Y&pinType=site&pinId=16334467",
+            "kko.to": "https://applink.map.kakao.com/place?id=1301585708",
+            "maps.app.goo.gl": google_place,
+        }
+        calls = []
+
+        def handle(request):
+            calls.append(request)
+            self.assertEqual(request.method, "GET")
+            self.assertNotIn("X-Treg-Token", request.headers)
+            return httpx.Response(302, headers={"Location": redirects[request.url.host]})
+
+        expected = {
+            "https://naver.me/GO6Do7i8": link_reader.MAP_LABEL.format("네이버 지도"),
+            "https://kko.to/RzGQ6UWWOe": link_reader.MAP_LABEL.format("카카오맵"),
+            "https://maps.app.goo.gl/Uuqmpcsno5ZGcphS6?g_st=akt": "구글 지도 장소: 대구광역시 수성구 범어천로 151-6 로쏘",
+        }
+        with self.mock_client(handle):
+            for url, content in expected.items():
+                self.assertEqual(await link_reader.read_link(url), {"url": url, "status": "ok", "content": content})
+        self.assertEqual([request.url.host for request in calls], ["naver.me", "kko.to", "maps.app.goo.gl"])
+
+    async def test_direct_google_maps_links_need_no_request(self):
+        def unexpected(request):
+            self.fail(f"Unexpected request to {request.url}")
+
+        cases = {
+            "https://www.google.com/maps/place/Losso/@35.85,128.62,17z": "구글 지도 장소: Losso",
+            "https://www.google.com/maps/place/35.85,128.62": link_reader.MAP_LABEL.format("구글 지도"),
+            "https://maps.google.com/?q=35.85,128.62": link_reader.MAP_LABEL.format("구글 지도"),
+        }
+        with self.mock_client(unexpected):
+            for url, content in cases.items():
+                self.assertEqual((await link_reader.read_link(url))["content"], content)
+
+    async def test_short_link_to_non_map_page_keeps_existing_treg_flow(self):
+        url = "https://naver.me/BlogPost"
+        calls = []
+
+        def handle(request):
+            calls.append(request)
+            if request.url.host == "naver.me":
+                return httpx.Response(302, headers={"Location": "https://blog.naver.com/sample/123"})
+            self.assertEqual(request.url.path, "/call/crawl4ai.web.scrape")
+            self.assertEqual(json.loads(request.content), {"url": url, "format": "md"})
+            return httpx.Response(200, json={"markdown": "블로그 본문"})
+
+        with self.mock_client(handle):
+            self.assertEqual((await link_reader.read_link(url))["content"], "블로그 본문")
+        self.assertEqual([request.url.host for request in calls], ["naver.me", "treg.to"])
+
+    async def test_unresolved_map_short_link_falls_back_without_treg(self):
+        calls = []
+
+        def handle(request):
+            calls.append(request)
+            return httpx.Response(404)
+
+        with self.mock_client(handle):
+            self.assertEqual((await link_reader.read_link("https://kko.to/missing"))["status"], "fallback")
+        self.assertEqual(len(calls), 1)

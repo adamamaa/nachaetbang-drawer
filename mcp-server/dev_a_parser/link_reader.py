@@ -4,7 +4,7 @@ import os
 import re
 from time import monotonic
 from typing import Any
-from urllib.parse import parse_qs, urlsplit, urlunsplit
+from urllib.parse import parse_qs, unquote_plus, urljoin, urlsplit, urlunsplit
 
 import httpx
 
@@ -19,6 +19,18 @@ YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtu
 YOUTUBE_SHORT_HOSTS = {"youtu.be", "www.youtu.be"}
 YOUTUBE_VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_PATH_ID = re.compile(r"/(?:shorts|live|embed)/(?P<id>[A-Za-z0-9_-]{11})/?")
+MAP_TOOL = "map.label"
+MAP_SHORT_TOOL = "map.short_link"
+MAP_SHORT_HOSTS = {"naver.me", "kko.to", "maps.app.goo.gl"}
+NAVER_MAP_HOSTS = {"map.naver.com", "m.map.naver.com", "m.place.naver.com", "pcmap.place.naver.com"}
+KAKAO_MAP_HOSTS = {
+    "map.kakao.com", "m.map.kakao.com", "place.map.kakao.com", "applink.map.kakao.com",
+    "map.daum.net", "m.map.daum.net",
+}
+GOOGLE_MAPS_HOSTS = {"maps.google.com", "maps.google.co.kr"}
+GOOGLE_HOSTS = {"google.com", "www.google.com", "google.co.kr", "www.google.co.kr"}
+GOOGLE_PLACE_PATH = re.compile(r"/maps/place/(?P<name>[^/]+)")
+MAP_LABEL = "{} 장소 링크입니다. 가게 이름은 함께 저장된 메시지 내용을 확인하세요."
 INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com", "m.instagram.com"}
 THREADS_HOSTS = {"threads.com", "www.threads.com", "threads.net", "www.threads.net"}
 X_HOSTS = {"x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
@@ -41,6 +53,35 @@ def _youtube_video_id(host: str, parts: Any) -> str | None:
     else:
         return None
     return candidate if YOUTUBE_VIDEO_ID.fullmatch(candidate) else None
+
+
+def _google_place_name(path: str) -> str | None:
+    match = GOOGLE_PLACE_PATH.match(path)
+    if not match:
+        return None
+    name = unquote_plus(match["name"]).strip()
+    return name if any(char.isalpha() for char in name) else None
+
+
+def _map_label(url: str) -> str | None:
+    """지도 페이지를 열지 않고 주소만 보고 지도 링크 안내 문구를 만듭니다."""
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").rstrip(".").lower()
+    except ValueError:
+        return None
+    if parts.scheme not in {"http", "https"}:
+        return None
+    if host in NAVER_MAP_HOSTS:
+        return MAP_LABEL.format("네이버 지도")
+    if host in KAKAO_MAP_HOSTS:
+        return MAP_LABEL.format("카카오맵")
+    if host in GOOGLE_MAPS_HOSTS or (
+        host in GOOGLE_HOSTS and (parts.path == "/maps" or parts.path.startswith("/maps/"))
+    ):
+        name = _google_place_name(parts.path)
+        return f"구글 지도 장소: {name}" if name else MAP_LABEL.format("구글 지도")
+    return None
 
 
 def _request_target(url: str) -> tuple[str, str] | None:
@@ -68,6 +109,11 @@ def _request_target(url: str) -> tuple[str, str] | None:
         if not literal_address.is_global:
             return None
 
+    canonical = urlunsplit((parts.scheme, host, parts.path or "/", parts.query, ""))
+    if host in MAP_SHORT_HOSTS:
+        return MAP_SHORT_TOOL, canonical
+    if _map_label(canonical):
+        return MAP_TOOL, canonical
     if host in YOUTUBE_HOSTS or host in YOUTUBE_SHORT_HOSTS:
         if video_id := _youtube_video_id(host, parts):
             return YOUTUBE_TOOL, f"https://www.youtube.com/watch?v={video_id}"
@@ -80,7 +126,7 @@ def _request_target(url: str) -> tuple[str, str] | None:
         return THREADS_TOOL, f"https://www.threads.com{match['post']}"
     if host in X_HOSTS and (match := X_POST_PATH.fullmatch(parts.path)):
         return X_TOOL, f"https://x.com{match['post']}"
-    return WEB_TOOL, urlunsplit((parts.scheme, host, parts.path or "/", parts.query, ""))
+    return WEB_TOOL, canonical
 
 
 def _instagram_caption(payload: dict[str, Any]) -> str | None:
@@ -174,9 +220,22 @@ async def _youtube_content(target_url: str) -> str | None:
     return f"유튜브 영상: {title}" + (f" · 채널: {author}" if author else "")
 
 
+async def _short_link_location(url: str) -> str | None:
+    """단축 링크가 가리키는 다음 주소(Location 헤더)만 읽고, 그 주소로 이동하지는 않습니다."""
+    try:
+        async with httpx.AsyncClient(timeout=3.0, follow_redirects=False) as client:
+            response = await client.get(url)
+    except httpx.HTTPError:
+        return None
+    location = response.headers.get("location")
+    return urljoin(url, location) if response.is_redirect and location else None
+
+
 async def read_link(url: str) -> dict[str, Any]:
     """Treg API로 인스타그램·Threads·X의 공개 게시물이나 블로그/웹 본문을 불러옵니다.
     유튜브 영상 링크는 유튜브 공식 oEmbed로 영상 제목과 채널명을 가져옵니다(Treg 토큰 불필요).
+    네이버·카카오·구글 지도 링크는 지도 페이지를 열지 않고 주소만 보고 안내 문구를 만듭니다.
+    단축 링크(naver.me·kko.to·maps.app.goo.gl)는 다음 주소만 한 번 확인하고, 지도가 아니면 기존 방식으로 읽습니다.
     동일 URL은 메모리 캐시로 재사용하며, 실패 시 안전 안내 문구를 반환합니다.
     """
     fallback = {"url": url, "status": "fallback", "message": "링크는 보관했어요, 캡션을 붙여 주세요"}
@@ -192,6 +251,14 @@ async def read_link(url: str) -> dict[str, Any]:
 
     if tool == YOUTUBE_TOOL:
         content = await _youtube_content(target_url)
+    elif tool == MAP_TOOL:
+        content = _map_label(target_url)
+    elif tool == MAP_SHORT_TOOL:
+        location = await _short_link_location(target_url)
+        if location is None:
+            content = None
+        else:
+            content = _map_label(location) or await _treg_content(WEB_TOOL, target_url)
     else:
         content = await _treg_content(tool, target_url)
     if not content:
