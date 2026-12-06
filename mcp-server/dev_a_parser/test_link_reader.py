@@ -12,7 +12,7 @@ class ReadLinkTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         link_reader.LINK_CACHE.clear()
         self.addCleanup(link_reader.LINK_CACHE.clear)
-        token = patch.dict(os.environ, {"TREG_TOKEN": "test-token"})
+        token = patch.dict(os.environ, {"TREG_TOKEN": "test-token", "TREG_TOKEN_BACKUP": ""})
         token.start()
         self.addCleanup(token.stop)
 
@@ -275,3 +275,33 @@ class ReadLinkTests(unittest.IsolatedAsyncioTestCase):
         with self.mock_client(handle):
             self.assertEqual((await link_reader.read_link("https://kko.to/missing"))["status"], "fallback")
         self.assertEqual(len(calls), 1)
+
+    async def test_treg_backup_token_used_when_primary_exhausted(self):
+        used_tokens = []
+
+        def handle(request):
+            token = request.headers["X-Treg-Token"]
+            used_tokens.append(token)
+            if token == "primary-token":
+                return httpx.Response(402, json={"error": "insufficient_credits"})
+            return httpx.Response(200, json={"markdown": "예비 키로 읽은 본문"})
+
+        with patch.dict(os.environ, {"TREG_TOKEN": "primary-token", "TREG_TOKEN_BACKUP": "backup-token"}):
+            with self.mock_client(handle):
+                res = await link_reader.read_link("https://blog.naver.com/sample/999")
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(res["content"], "예비 키로 읽은 본문")
+        self.assertEqual(used_tokens, ["primary-token", "backup-token"])
+
+    async def test_treg_backup_token_not_used_on_server_error(self):
+        used_tokens = []
+
+        def handle(request):
+            used_tokens.append(request.headers["X-Treg-Token"])
+            return httpx.Response(500)
+
+        with patch.dict(os.environ, {"TREG_TOKEN": "primary-token", "TREG_TOKEN_BACKUP": "backup-token"}):
+            with self.mock_client(handle):
+                res = await link_reader.read_link("https://blog.naver.com/sample/500")
+        self.assertEqual(res["status"], "fallback")
+        self.assertEqual(used_tokens, ["primary-token"])

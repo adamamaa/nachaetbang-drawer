@@ -179,29 +179,45 @@ CONTENT_READERS = {
 }
 
 
+TREG_RETRY_STATUS_CODES = {401, 402, 403, 429}
+
+
+def _treg_tokens() -> list[str]:
+    tokens = []
+    for key in ("TREG_TOKEN", "TREG_TOKEN_BACKUP"):
+        value = os.getenv(key, "").strip()
+        if value and value not in tokens:
+            tokens.append(value)
+    return tokens
+
+
 async def _treg_content(tool: str, target_url: str) -> str | None:
-    token = os.getenv("TREG_TOKEN", "").strip()
-    if not token:
+    tokens = _treg_tokens()
+    if not tokens:
         return None
 
-    try:
-        async with httpx.AsyncClient(timeout=8.0, headers={"X-Treg-Token": token}) as client:
-            endpoint = f"{TREG_CALL_URL}/{tool}"
-            if tool == WEB_TOOL:
-                response = await client.post(endpoint, json={"url": target_url, "format": "md"})
-            else:
-                params = {"url": target_url}
-                if tool == INSTAGRAM_TOOL:
-                    params["include_play_count"] = "false"
-                response = await client.get(endpoint, params=params)
-            response.raise_for_status()
-            payload = response.json()
-    except (httpx.HTTPError, ValueError):
-        return None
+    endpoint = f"{TREG_CALL_URL}/{tool}"
+    for token in tokens:
+        try:
+            async with httpx.AsyncClient(timeout=8.0, headers={"X-Treg-Token": token}) as client:
+                if tool == WEB_TOOL:
+                    response = await client.post(endpoint, json={"url": target_url, "format": "md"})
+                else:
+                    params = {"url": target_url}
+                    if tool == INSTAGRAM_TOOL:
+                        params["include_play_count"] = "false"
+                    response = await client.get(endpoint, params=params)
+                if response.status_code in TREG_RETRY_STATUS_CODES:
+                    continue
+                response.raise_for_status()
+                payload = response.json()
+        except (httpx.HTTPError, ValueError):
+            return None
 
-    if not isinstance(payload, dict) or payload.get("success") is False or payload.get("error"):
-        return None
-    return CONTENT_READERS[tool](payload)
+        if not isinstance(payload, dict) or payload.get("success") is False or payload.get("error"):
+            return None
+        return CONTENT_READERS[tool](payload)
+    return None
 
 
 async def _youtube_content(target_url: str) -> str | None:
