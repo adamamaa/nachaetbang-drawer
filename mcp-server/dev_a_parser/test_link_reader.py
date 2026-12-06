@@ -148,3 +148,46 @@ class ReadLinkTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((await link_reader.read_link(url))["status"], "fallback")
             with patch.dict(os.environ, {"TREG_TOKEN": ""}):
                 self.assertEqual((await link_reader.read_link("https://example.com"))["status"], "fallback")
+
+    async def test_youtube_reads_title_and_channel_through_oembed(self):
+        canonical = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+        calls = []
+
+        def handle(request):
+            calls.append(request)
+            self.assertEqual(request.method, "GET")
+            self.assertEqual(request.url.host, "www.youtube.com")
+            self.assertEqual(request.url.path, "/oembed")
+            self.assertEqual(dict(request.url.params), {"url": canonical, "format": "json"})
+            self.assertNotIn("X-Treg-Token", request.headers)
+            return httpx.Response(200, json={"title": "성수 팝업 투어", "author_name": "나챗방TV", "type": "video"})
+
+        expected = "유튜브 영상: 성수 팝업 투어 · 채널: 나챗방TV"
+        urls = (
+            "https://www.youtube.com/watch?v=jNQXAC9IVRw&si=tracking",
+            "https://youtu.be/jNQXAC9IVRw?si=tracking",
+            "https://youtube.com/shorts/jNQXAC9IVRw",
+        )
+        with self.mock_client(handle):
+            for url in urls:
+                self.assertEqual(await link_reader.read_link(url), {
+                    "url": url, "status": "ok", "content": expected,
+                })
+        self.assertEqual(len(calls), 1)
+
+    async def test_youtube_does_not_need_treg_token(self):
+        payload = {"title": "Me at the zoo", "author_name": "jawed"}
+        with patch.dict(os.environ, {"TREG_TOKEN": ""}), \
+                self.mock_client(lambda request: httpx.Response(200, json=payload)):
+            result = await link_reader.read_link("https://youtu.be/jNQXAC9IVRw")
+        self.assertEqual(result["content"], "유튜브 영상: Me at the zoo · 채널: jawed")
+
+    async def test_missing_youtube_video_falls_back_and_is_not_cached(self):
+        url = "https://www.youtube.com/watch?v=AAAAAAAAAAA"
+        responses = iter([
+            httpx.Response(404),
+            httpx.Response(200, json={"title": "다시 공개된 영상"}),
+        ])
+        with self.mock_client(lambda request: next(responses)):
+            self.assertEqual((await link_reader.read_link(url))["status"], "fallback")
+            self.assertEqual((await link_reader.read_link(url))["content"], "유튜브 영상: 다시 공개된 영상")
