@@ -10,9 +10,15 @@ import httpx
 
 TREG_CALL_URL = "https://treg.to/call"
 INSTAGRAM_TOOL = "scrapecreators.x.v1-instagram-post"
+THREADS_TOOL = "scrapecreators.x.v1-threads-post"
+X_TOOL = "scrapecreators.x.v1-twitter-tweet"
 WEB_TOOL = "crawl4ai.web.scrape"
 INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com", "m.instagram.com"}
+THREADS_HOSTS = {"threads.com", "www.threads.com", "threads.net", "www.threads.net"}
+X_HOSTS = {"x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
 INSTAGRAM_POST_PATH = re.compile(r"/(?:[A-Za-z0-9_.]+/)?(?P<post>(?:p|reel|tv)/[A-Za-z0-9_-]+)/?")
+THREADS_POST_PATH = re.compile(r"(?P<post>/@[A-Za-z0-9_.]+/post/[A-Za-z0-9_-]+)/?")
+X_POST_PATH = re.compile(r"(?P<post>/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+)(?:/(?:photo|video)/[0-9]+)?/?")
 MAX_CONTENT_LENGTH = 1500
 CACHE_TTL_SECONDS = 3600
 MAX_CACHE_SIZE = 256
@@ -49,6 +55,10 @@ def _request_target(url: str) -> tuple[str, str] | None:
         if not match:
             return None
         return INSTAGRAM_TOOL, f"https://www.instagram.com/{match['post']}/"
+    if host in THREADS_HOSTS and (match := THREADS_POST_PATH.fullmatch(parts.path)):
+        return THREADS_TOOL, f"https://www.threads.com{match['post']}"
+    if host in X_HOSTS and (match := X_POST_PATH.fullmatch(parts.path)):
+        return X_TOOL, f"https://x.com{match['post']}"
     return WEB_TOOL, urlunsplit((parts.scheme, host, parts.path or "/", parts.query, ""))
 
 
@@ -75,8 +85,35 @@ def _web_markdown(payload: dict[str, Any]) -> str | None:
     return next((text.strip() for text in candidates if isinstance(text, str) and text.strip()), None)
 
 
+def _nested_text(payload: dict[str, Any], *fields: str) -> str | None:
+    value: Any = payload
+    for field in fields:
+        if not isinstance(value, dict):
+            return None
+        value = value.get(field)
+    return (value.strip() or None) if isinstance(value, str) else None
+
+
+def _threads_caption(payload: dict[str, Any]) -> str | None:
+    return _nested_text(payload, "post", "caption", "text")
+
+
+def _x_post_text(payload: dict[str, Any]) -> str | None:
+    return _nested_text(payload, "note_tweet", "note_tweet_results", "result", "text") or _nested_text(
+        payload, "legacy", "full_text"
+    )
+
+
+CONTENT_READERS = {
+    INSTAGRAM_TOOL: _instagram_caption,
+    THREADS_TOOL: _threads_caption,
+    X_TOOL: _x_post_text,
+    WEB_TOOL: _web_markdown,
+}
+
+
 async def read_link(url: str) -> dict[str, Any]:
-    """Treg API로 인스타 게시물 캡션이나 블로그/웹 본문을 불러옵니다.
+    """Treg API로 인스타그램·Threads·X의 공개 게시물이나 블로그/웹 본문을 불러옵니다.
     동일 URL은 메모리 캐시로 재사용하며, 실패 시 안전 안내 문구를 반환합니다.
     """
     fallback = {"url": url, "status": "fallback", "message": "링크는 보관했어요, 캡션을 붙여 주세요"}
@@ -97,10 +134,13 @@ async def read_link(url: str) -> dict[str, Any]:
     try:
         async with httpx.AsyncClient(timeout=8.0, headers={"X-Treg-Token": token}) as client:
             endpoint = f"{TREG_CALL_URL}/{tool}"
-            if tool == INSTAGRAM_TOOL:
-                response = await client.get(endpoint, params={"url": target_url, "include_play_count": "false"})
-            else:
+            if tool == WEB_TOOL:
                 response = await client.post(endpoint, json={"url": target_url, "format": "md"})
+            else:
+                params = {"url": target_url}
+                if tool == INSTAGRAM_TOOL:
+                    params["include_play_count"] = "false"
+                response = await client.get(endpoint, params=params)
             response.raise_for_status()
             payload = response.json()
     except (httpx.HTTPError, ValueError):
@@ -108,7 +148,7 @@ async def read_link(url: str) -> dict[str, Any]:
 
     if not isinstance(payload, dict) or payload.get("success") is False or payload.get("error"):
         return fallback
-    content = _instagram_caption(payload) if tool == INSTAGRAM_TOOL else _web_markdown(payload)
+    content = CONTENT_READERS[tool](payload)
     if not content:
         return fallback
 
