@@ -107,8 +107,10 @@ def judge_items(
     """AI가 추출한 항목 목록(id, saved_on, text, place_name, place_id, date_expr, urls)을 받아
     코드 규칙으로 3분류(장소·일정·기타), 날짜 확정, 확인 필요, 잊은 것 점검표를 결정론적으로 계산합니다.
     """
-    if file_hash and file_hash in RESULT_CACHE:
-        return RESULT_CACHE[file_hash]
+    ids_sig = ",".join(str(item.get("id", idx)) for idx, item in enumerate(extracted_items))
+    cache_key = f"{file_hash}:{base_date}:{len(extracted_items)}:{ids_sig}" if file_hash else ""
+    if cache_key and cache_key in RESULT_CACHE:
+        return RESULT_CACHE[cache_key]
 
     base_dt = date.fromisoformat(base_date)
     places: list[dict[str, Any]] = []
@@ -228,6 +230,6 @@ def judge_items(
         "others": others,
     }
 
-    if file_hash:
-        RESULT_CACHE[file_hash] = result
+    if cache_key:
+        RESULT_CACHE[cache_key] = result
     return result

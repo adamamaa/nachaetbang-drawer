@@ -32,39 +32,53 @@ def _compact(data: object) -> str:
 
 class ExtractedItem(BaseModel):
     id: int = Field(..., description="메시지 고유 번호")
-    saved_on: str = Field(..., description="저장 날짜 YYYY-MM-DD")
-    text: str = Field(..., description="메시지 원문")
-    place_name: Optional[str] = Field(default=None, description="추출한 가게/장소 이름 (없으면 null)")
-    place_id: Optional[str] = Field(default=None, description="카카오 장소 ID (없으면 null)")
-    date_expr: Optional[str] = Field(default=None, description="원문 속 날짜 표현 그대로 (없으면 null)")
-    urls: list[str] = Field(default_factory=list, description="메시지에 포함된 URL 목록")
+    saved_on: str = Field(..., description="저장 날짜 (YYYY-MM-DD)")
+    text: str = Field(..., description="메시지 원문 텍스트")
+    place_name: Optional[str] = Field(default=None, description="장소 또는 매장 이름")
+    place_id: Optional[str] = Field(default=None, description="카카오 장소 식별자")
+    date_expr: Optional[str] = Field(default=None, description="원문 날짜 표현")
+    urls: list[str] = Field(default_factory=list, description="포함된 URL 목록")
 
 
 class CalendarEvent(BaseModel):
     title: str = Field(..., description="일정 제목")
-    date: str = Field(..., description="일정 날짜 YYYY-MM-DD")
-    start_time: str = Field(default="10:00", description="시작 시각 HH:MM")
-    description: str = Field(default="나챗방 서랍 비서에서 생성된 일정", description="일정 설명")
+    date: str = Field(..., description="일정 날짜 (YYYY-MM-DD)")
+    start_time: str = Field(default="10:00", description="시작 시각 (HH:MM)")
+    description: str = Field(default="나챗방 서랍 비서 일정", description="일정 상세 설명")
 
 
-@mcp.tool()
+@mcp.tool(
+    title="카카오톡 대화 내보내기 파싱",
+    description="카카오톡 대화 내보내기 텍스트(.txt 또는 CSV)를 파싱해 저장 기준일, 파일 해시, 메시지 목록을 반환합니다. use_sample이 true이면 내장 샘플 데이터를 반환합니다.",
+    annotations={
+        "title": "카카오톡 대화 내보내기 파싱",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+)
 def parse_export(raw_text: str = "", use_sample: bool = False) -> str:
-    """카카오톡 나와의 채팅 내보내기 텍스트(.txt)를 파싱해 저장 기준일과 메시지 목록을 반환합니다.
-    사용자가 '샘플로 해보기'를 요청하면 use_sample=True로 호출하세요.
-    """
     result = _parse_export(raw_text=raw_text, use_sample=use_sample)
     return _compact(result)
 
 
-@mcp.tool()
+@mcp.tool(
+    title="메시지 분류 및 일정·장소 판정",
+    description="항목 목록을 규칙 기반으로 3분류(장소·일정·기타)하고 확정 날짜, 요일 일치 여부, 확인 필요 사유, 요약 집계를 계산해 반환합니다.",
+    annotations={
+        "title": "메시지 분류 및 일정·장소 판정",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+)
 def judge_items(
     base_date: str,
     extracted_items: list[ExtractedItem],
     file_hash: str = "",
 ) -> str:
-    """AI가 추출한 항목 목록을 받아 코드 규칙으로 3분류(장소·일정·기타), 날짜 확정, 확인 필요,
-    잊은 것 점검표를 결정론적으로 계산합니다.
-    """
     raw_items = [item.model_dump() for item in extracted_items]
     full = _judge_items(base_date=base_date, extracted_items=raw_items, file_hash=file_hash)
     # Trim unused full arrays (past_schedules, others) so response stays compact (<6,000 chars)
@@ -72,9 +86,18 @@ def judge_items(
     return _compact(trimmed)
 
 
-@mcp.tool()
+@mcp.tool(
+    title="카카오맵 장소 검색",
+    description="카카오 로컬 API로 장소명을 검색해 장소 ID, 주소, 카테고리, 전화번호, 카카오맵 URL을 반환합니다.",
+    annotations={
+        "title": "카카오맵 장소 검색",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
 async def find_place(place_name: str) -> str:
-    """카카오 로컬 API로 장소를 검색해 고정된 장소 ID, 주소, 카테고리, 전화번호, 카카오맵 링크를 반환합니다."""
     return _compact(await _find_place(place_name=place_name))
 
 
@@ -88,27 +111,52 @@ def _clean_text_snippet(text: str, max_len: int = 1200) -> str:
     return cleaned[:max_len]
 
 
-@mcp.tool()
+@mcp.tool(
+    title="공개 링크 메타데이터 및 본문 조회",
+    description="공개 URL(인스타그램·스레드·X·블로그·유튜브·지도 링크)의 게시물 본문 텍스트, 영상 제목 또는 지도 서비스 종류를 조회해 반환합니다.",
+    annotations={
+        "title": "공개 링크 메타데이터 및 본문 조회",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
 async def read_link(url: str) -> str:
-    """링크 내용을 불러옵니다: 인스타·스레드·X 게시물 캡션과 블로그/웹 본문(Treg), 유튜브 영상 제목·채널명(oEmbed).
-    네이버·카카오·구글 지도 링크는 지도 페이지를 열지 않고 지도 종류(구글은 장소명)만 알려 주므로,
-    가게 이름은 같은 메시지 내용에서 찾아 find_place로 확인하세요."""
     res = await _read_link(url=url)
     if isinstance(res, dict) and res.get("status") == "ok" and isinstance(res.get("content"), str):
         res = {**res, "content": _clean_text_snippet(res["content"])}
     return _compact(res)
 
 
-@mcp.tool()
+@mcp.tool(
+    title="캘린더 일정 및 알림 생성",
+    description="확정 일정 목록으로 전날 오전 9시(KST) 알림(VALARM)이 포함된 iCalendar(.ics) 문자열과 구글 캘린더 등록 URL을 생성해 반환합니다.",
+    annotations={
+        "title": "캘린더 일정 및 알림 생성",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+)
 def make_calendar(events: list[CalendarEvent]) -> str:
-    """일정 목록을 받아 전날 오전 9시(KST) 알림(VALARM)이 포함된 .ics 텍스트와 구글 캘린더 추가 링크를 생성합니다."""
     raw_events = [ev.model_dump() for ev in events]
     return _compact(_make_calendar(events=raw_events))
 
 
-@mcp.tool()
+@mcp.tool(
+    title="채널 보관 메모 목록 조회",
+    description="서버 메모리에 보관된 채널 수신 메모 목록을 조회해 반환합니다.",
+    annotations={
+        "title": "채널 보관 메모 목록 조회",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+)
 def load_channel_items() -> str:
-    """전용 1:1 카톡 채널(/kakao-webhook)로 모아 둔 링크·메모 목록을 반환합니다."""
     return _compact(_load_channel_items())
 
 

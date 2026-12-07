@@ -62,7 +62,10 @@ def test_judge_and_dedup():
 
     r1 = judge_items("2026-12-14", sample_items, file_hash="test-hash-1")
     r2 = judge_items("2026-12-14", sample_items, file_hash="test-hash-1")
-    assert r1 == r2, "해시 캐싱 재현성 불일치"
+    r_partial = judge_items("2026-12-14", sample_items[:3], file_hash="test-hash-1")
+    r_full_again = judge_items("2026-12-14", sample_items, file_hash="test-hash-1")
+    assert r1 == r2 == r_full_again, "해시 캐싱 재현성 불일치"
+    assert r_partial["summary"]["total"] == 3 and r_full_again["summary"]["total"] == 10, "부분/전체 캐시 충돌"
     assert r1["summary"]["places_count"] == 3, f"place_id 중복 병합 실패: {r1['summary']}"
     assert r1["summary"]["urgent_7days_count"] == 2, f"7일 이내 마감 실패: {r1['summary']}"
     assert r1["summary"]["past_count"] == 1, f"지난 일정 실패: {r1['summary']}"
