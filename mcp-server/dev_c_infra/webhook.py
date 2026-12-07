@@ -1,10 +1,9 @@
 from datetime import date
-import re
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 
-URL_RE = re.compile(r"https?://\S+")
 CHANNEL_ITEMS: list[dict[str, Any]] = []
 
 router = APIRouter()
@@ -20,28 +19,11 @@ def load_channel_items() -> dict[str, Any]:
 
 
 @router.post("/kakao-webhook")
-async def kakao_webhook(request: Request):
-    """카카오 i 오픈빌더 스킬 서버 웹훅 (5초 타임아웃 대응: 1초 내 DB 저장 후 즉시 응답)."""
-    body = await request.json()
-    utterance = body.get("userRequest", {}).get("utterance", "").strip()
-    if utterance:
-        CHANNEL_ITEMS.append(
-            {
-                "id": len(CHANNEL_ITEMS) + 1,
-                "saved_on": date.today().isoformat(),
-                "text": utterance,
-                "urls": URL_RE.findall(utterance),
-            }
-        )
-    return {
-        "version": "2.0",
-        "template": {
-            "outputs": [
-                {
-                    "simpleText": {
-                        "text": f"✅ 나챗방 서랍에 보관했어요! (현재 {len(CHANNEL_ITEMS)}건)\n에이전트에서 '채널에 모아 둔 거 정리해줘'라고 말씀하시면 한 번에 정리해 드립니다."
-                    }
-                }
-            ]
-        },
-    }
+async def kakao_webhook():
+    """카카오 i 오픈빌더 스킬 웹훅. 심사 기간(2026-12-11~21)에는 비활성화되어 요청 본문을 읽지 않고 503을 반환합니다.
+    수신 메모는 DB가 아니라 서버 메모리(CHANNEL_ITEMS)에 보관하는 구조이므로, 다시 열 때는
+    비밀 헤더 인증·외부 저장소·사용자 구분을 먼저 갖춰야 합니다."""
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "카카오 채널 웹훅은 현재 비활성화되어 있습니다."},
+    )

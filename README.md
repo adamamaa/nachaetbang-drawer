@@ -52,7 +52,6 @@
 │   │   └── README.md
 │   ├── dev_c_infra/          #  개발 C 전담: 1:1 카톡 웹훅 + 호스팅 MCP / Render 배포·모니터링
 │   │   ├── webhook.py
-│   │   ├── deploy_cloudrun.sh
 │   │   └── README.md
 │   ├── server.py             # 공통 진입점 (3개 모듈 통합 → FastMCP Streamable HTTP)
 │   ├── requirements.txt
