@@ -32,6 +32,28 @@ AMBIGUOUS_TOKENS = [
     "쯤",
 ]
 
+LINK_FILLER_WORDS = {
+    "이거", "이것", "이것도", "여기", "여기도", "저기", "저것도", "그거", "요거",
+    "나중에", "나중", "이따", "이따가", "조만간", "시간날때", "시간될때",
+    "확인", "확인하기", "확인해야지", "확인해야겠다", "확인해보기", "확인할것", "확인용",
+    "저장", "저장하기", "저장해두자", "저장해두기", "저장해놓기", "저장용",
+    "보관", "보관하기", "보관용", "킵", "킵해두기",
+    "메모", "메모하기", "메모해두기", "참고", "참고용", "참고하기",
+    "잊지", "잊지말고", "말고", "꼭", "다시", "한번", "일단", "우선",
+    "보기", "봐야지", "봐야겠다", "읽어보기", "읽기", "체크", "체크하기", "링크", "주소",
+}
+
+
+def _is_unlabeled_link_memo(text_without_url: str) -> bool:
+    """URL을 제외한 글자가 비어 있거나 '이거 나중에 확인해야겠다', '여기도 저장해두자' 같은
+    단순 보관 상투어만 있을 때 True를 반환합니다. ('쿠팡 무선 이어폰 케이스' 같은 구체적 명사는 False)
+    """
+    cleaned = re.sub(r"[^\w가-힣]+", " ", text_without_url).strip()
+    if not cleaned:
+        return True
+    tokens = [tok.lower() for tok in cleaned.split() if tok]
+    return bool(tokens) and all(tok in LINK_FILLER_WORDS for tok in tokens)
+
 
 def _extract_trailing_weekday(tail: str) -> str | None:
     """날짜 바로 뒤에 단독 요일 표기('(금)', '토요일', '토 결혼식')가 있을 때만 요일을 반환합니다.
@@ -186,12 +208,15 @@ def judge_items(
             saved_dt = base_dt
         saved_on = saved_dt.isoformat()
 
-        # 1) Link-only line check
+        # 1) Link-only or filler-only link line check
         stripped_no_url = URL_RE.sub("", text).strip()
-        if urls and not stripped_no_url and not place_name and not date_expr:
-            needs_check.append(
-                {"id": item_id, "text": text, "reason": "링크만 있는 줄 (내용 확인 필요)"}
+        if urls and not place_name and not date_expr and _is_unlabeled_link_memo(stripped_no_url):
+            reason = (
+                "링크만 있는 줄 (내용 확인 필요)"
+                if not stripped_no_url
+                else "링크 내용 미확인 (구체적 제목 없는 링크 메모)"
             )
+            needs_check.append({"id": item_id, "text": text, "reason": reason})
             others.append({"id": item_id, "saved_on": saved_on, "text": text, "urls": urls})
             continue
 

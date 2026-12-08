@@ -93,6 +93,19 @@ def test_judge_and_dedup():
     assert res_tolerant["summary"]["urgent_7days_count"] == 1
     assert res_tolerant["summary"]["needs_check_count"] == 1
 
+    # QA-03: filler-only link memos go to needs_check, while titled link ("쿠팡 무선 이어폰 케이스") stays normal other
+    res_qa03 = judge_items(
+        "2026-12-08",
+        [
+            {"id": 1, "saved_on": "2026-12-08", "text": "이거 나중에 확인해야겠다 https://test-a.invalid/837291"},
+            {"id": 2, "saved_on": "2026-12-08", "text": "여기도 저장해두자 https://test-b.invalid/927145"},
+            {"id": 3, "saved_on": "2026-12-08", "text": "이것도 잊지 말고 확인하기 https://test-c.invalid/628391"},
+            {"id": 4, "saved_on": "2026-12-08", "text": "쿠팡 무선 이어폰 케이스 https://www.coupang.com/vp/products/123456"},
+        ],
+    )
+    assert res_qa03["summary"]["others_count"] == 4
+    assert res_qa03["summary"]["needs_check_count"] == 3, f"QA-03 확인 필요 분류 실패: {res_qa03['needs_check']}"
+
     print("[PASS] test_judge_and_dedup")
 
 
