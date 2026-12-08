@@ -35,7 +35,7 @@ INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com", "m.instagram.com"}
 THREADS_HOSTS = {"threads.com", "www.threads.com", "threads.net", "www.threads.net"}
 X_HOSTS = {"x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
 INSTAGRAM_POST_PATH = re.compile(r"/(?:[A-Za-z0-9_.]+/)?(?P<post>(?:p|reel|tv)/[A-Za-z0-9_-]+)/?")
-THREADS_POST_PATH = re.compile(r"(?P<post>/@[A-Za-z0-9_.]+/post/[A-Za-z0-9_-]+)/?")
+THREADS_POST_PATH = re.compile(r"(?P<post>(?:/@[A-Za-z0-9_.]+/post/|/t/)[A-Za-z0-9_-]+)(?:/media)?/?")
 X_POST_PATH = re.compile(r"(?P<post>/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+)(?:/(?:photo|video)/[0-9]+)?/?")
 MAX_CONTENT_LENGTH = 1500
 CACHE_TTL_SECONDS = 3600
@@ -162,7 +162,14 @@ def _nested_text(payload: dict[str, Any], *fields: str) -> str | None:
 
 
 def _threads_caption(payload: dict[str, Any]) -> str | None:
-    return _nested_text(payload, "post", "caption", "text")
+    return (
+        _nested_text(payload, "post", "caption", "text")
+        or _nested_text(payload, "data", "post", "caption", "text")
+        or _nested_text(payload, "data", "caption", "text")
+        or _nested_text(payload, "caption", "text")
+        or _nested_text(payload, "post", "text")
+        or _nested_text(payload, "data", "text")
+    )
 
 
 def _x_post_text(payload: dict[str, Any]) -> str | None:
@@ -197,9 +204,10 @@ async def _treg_content(tool: str, target_url: str) -> str | None:
         return None
 
     endpoint = f"{TREG_CALL_URL}/{tool}"
+    req_timeout = 18.0 if tool in (THREADS_TOOL, INSTAGRAM_TOOL, X_TOOL) else 12.0
     for token in tokens:
         try:
-            async with httpx.AsyncClient(timeout=8.0, headers={"X-Treg-Token": token}) as client:
+            async with httpx.AsyncClient(timeout=req_timeout, headers={"X-Treg-Token": token}) as client:
                 if tool == WEB_TOOL:
                     response = await client.post(endpoint, json={"url": target_url, "format": "md"})
                 else:

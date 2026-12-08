@@ -305,3 +305,14 @@ class ReadLinkTests(unittest.IsolatedAsyncioTestCase):
                 res = await link_reader.read_link("https://blog.naver.com/sample/500")
         self.assertEqual(res["status"], "fallback")
         self.assertEqual(used_tokens, ["primary-token"])
+
+    async def test_threads_supports_data_caption_schema_and_short_t_path(self):
+        def handle(request):
+            self.assertEqual(request.url.path, "/call/scrapecreators.x.v1-threads-post")
+            return httpx.Response(200, json={"success": True, "data": {"caption": {"text": "Game Agent Skill 공개"}}})
+
+        with self.mock_client(handle):
+            res1 = await link_reader.read_link("https://www.threads.com/@choi.openai/post/DggXf3-AHHF?xmt=abc&slof=1")
+            res2 = await link_reader.read_link("https://www.threads.net/t/DggXf3-AHHF")
+        self.assertEqual(res1["content"], "Game Agent Skill 공개")
+        self.assertEqual(res2["content"], "Game Agent Skill 공개")
