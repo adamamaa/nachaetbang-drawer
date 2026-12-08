@@ -255,6 +255,8 @@ async def read_link(url: str) -> dict[str, Any]:
     동일 URL은 메모리 캐시로 재사용하며, 실패 시 안전 안내 문구를 반환합니다.
     """
     fallback = {"url": url, "status": "fallback", "message": "링크는 보관했어요, 캡션을 붙여 주세요"}
+    if "sample_only_link_" in url:
+        return fallback
     target = _request_target(url.strip())
     if target is None:
         return fallback

@@ -43,6 +43,16 @@ def test_date_edge_cases():
     dt, reason = _parse_deterministic_date("12/5", base, saved_dt=date(2026, 12, 10))
     assert dt == date(2026, 12, 5) and reason is None, f"최근 지난 날짜 유지 실패: {dt}, {reason}"
 
+    # 8) Dot and hyphen M.D / M-D formats & Korean YYYY년 M월 D일
+    assert _parse_deterministic_date("12.24", base) == (date(2026, 12, 24), None)
+    assert _parse_deterministic_date("12-24", base) == (date(2026, 12, 24), None)
+    assert _parse_deterministic_date("2025년 12월 1일", base) == (date(2025, 12, 1), None)
+
+    # 9) Words starting with weekday chars ("월세", "화이트", "일정") must NOT trigger weekday mismatch
+    assert _parse_deterministic_date("12/20 월세", base) == (date(2026, 12, 20), None)
+    assert _parse_deterministic_date("12/25 화이트", base) == (date(2026, 12, 25), None)
+    assert _parse_deterministic_date("12월 22일 일정", base) == (date(2026, 12, 22), None)
+
     print("[PASS] test_date_edge_cases")
 
 
@@ -72,6 +82,17 @@ def test_judge_and_dedup():
     assert r1["summary"]["needs_check_count"] == 3, f"확인 필요 실패: {r1['needs_check']}"
     assert r1["revisit_saturday"] == "2026-12-19", f"다시 보기 토요일 실패: {r1['revisit_saturday']}"
 
+    # Tolerates non-ISO saved_on ("2026.12.14") and isolates bad saved_on without crashing
+    res_tolerant = judge_items(
+        "2026.12.14",
+        [
+            {"id": 1, "saved_on": "2026.12.09", "text": "12.18 팝업", "date_expr": "12.18"},
+            {"id": 2, "saved_on": "알수없음", "text": "깨진 저장일 메모", "place_name": "어딘가"},
+        ],
+    )
+    assert res_tolerant["summary"]["urgent_7days_count"] == 1
+    assert res_tolerant["summary"]["needs_check_count"] == 1
+
     print("[PASS] test_judge_and_dedup")
 
 
@@ -79,7 +100,7 @@ def test_calendar_determinism():
     events = [
         {"title": "성수 연말 빈티지 팝업", "date": "2026-12-18"},
         {"title": "다시 보기: 런던베이글뮤지엄 안국, 성수 어니언 카페", "date": "2026-12-19", "start_time": "11:00"},
-        {"title": "12/20 회식\n강남역 7시; 회비지참", "date": "2026-12-20"},
+        {"title": "12/20 회식\n강남역 7시; 회비지참", "date": "2026.12.20", "start_time": "오후 7시 30분"},
     ]
     runs = [make_calendar(events)["ics_content"] for _ in range(5)]
     assert len(set(runs)) == 1, "5회 .ics 바이트 동일성 실패"

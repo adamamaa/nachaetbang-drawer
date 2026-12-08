@@ -1,11 +1,16 @@
 from datetime import date, timedelta
+import hashlib
+import json
 import re
 from typing import Any
 
 WEEKDAY_KO = ["월", "화", "수", "목", "금", "토", "일"]
 URL_RE = re.compile(r"https?://\S+")
+WEEKDAY_TAIL_RE = re.compile(
+    r"^\s*(?:\(\s*([월화수목금토일])(?:요일)?\s*\)|([월화수목금토일])요일|([월화수목금토일])(?=$|[\s,.;:!?)\]]))"
+)
 
-# In-memory cache keyed by file SHA-256 hash for deterministic replay
+# In-memory cache keyed by file SHA-256 hash + extracted payload digest for deterministic replay
 RESULT_CACHE: dict[str, dict[str, Any]] = {}
 
 AMBIGUOUS_TOKENS = [
@@ -28,29 +33,63 @@ AMBIGUOUS_TOKENS = [
 ]
 
 
+def _extract_trailing_weekday(tail: str) -> str | None:
+    """날짜 바로 뒤에 단독 요일 표기('(금)', '토요일', '토 결혼식')가 있을 때만 요일을 반환합니다.
+    '12/20 월세', '12/25 화이트', '12/22 일정'처럼 일반 단어의 첫 글자는 요일로 오인하지 않습니다.
+    """
+    m = WEEKDAY_TAIL_RE.match(tail)
+    if not m:
+        return None
+    return m.group(1) or m.group(2) or m.group(3)
+
+
+def _safe_parse_iso_date(raw: str | None, fallback: date | None = None) -> date | None:
+    """'2026-12-14', '2026.12.14', '2026/12/14', '2026년 12월 14일' 등 다양한 날짜 문자열을 안전하게 파싱합니다."""
+    if not raw or not isinstance(raw, str):
+        return fallback
+    s = raw.strip()
+    try:
+        return date.fromisoformat(s)
+    except ValueError:
+        pass
+    m = re.search(r"(\d{4})\s*(?:[./-]|년\s*)(\d{1,2})\s*(?:[./-]|월\s*)(\d{1,2})", s)
+    if m:
+        try:
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            return fallback
+    return fallback
+
+
 def _parse_deterministic_date(
     date_expr: str | None, base_dt: date, saved_dt: date | None = None
 ) -> tuple[date | None, str | None]:
     """확정 날짜 파싱 및 확인 필요 사유 반환.
-    - 요일이 함께 표기된 경우 실제 달력 요일과 대조해 불일치 탐지
+    - 요일이 함께 표기된 경우 실제 달력 요일과 대조해 불일치 탐지 ('월세', '화이트' 등 일반 명사 오인 방지)
     - 애매한 표현('월말', '12/24 아니면 25', '내년 3월' 등)은 확인 필요로 분리
+    - YYYY/M/D, YYYY.M.D, YYYY-M-D, YYYY년 M월 D일 및 M/D, M.D, M-D, M월 D일 모두 지원
     - 연도 없는 M/D가 저장일(saved_dt)보다 60일 초과 앞서면 다음 해 일정으로 보정 (예: 12월에 적은 '1/10')
     """
     if not date_expr:
         return None, None
     expr = date_expr.strip()
 
-    # Check multiple candidate dates (e.g., "12/24 아니면 25", "12/24 또는 25")
-    if "아니면" in expr or "또는" in expr or re.search(r"\d{1,2}/\d{1,2}\s*[,~]\s*\d{1,2}/\d{1,2}", expr):
+    # Check multiple candidate dates (e.g., "12/24 아니면 25", "12.24~12.25")
+    if (
+        "아니면" in expr
+        or "또는" in expr
+        or re.search(r"\d{1,2}[./-]\d{1,2}\s*[,~]\s*\d{1,2}[./-]\d{1,2}", expr)
+    ):
         return None, f"후보 날짜 여러 개 ({expr})"
 
-    # Explicit YYYY/M/D or YYYY-M-D or YYYY.M.D (+ optional weekday)
+    # Explicit YYYY/M/D, YYYY-M-D, YYYY.M.D, or YYYY년 M월 D일 (+ optional weekday)
     m_full = re.search(
-        r"(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:\s*\(?([월화수목금토일])\)?)?", expr
+        r"(?<!\d)(\d{4})\s*(?:[./-]|년\s*)(\d{1,2})\s*(?:[./-]|월\s*)(\d{1,2})일?(?!\d)",
+        expr,
     )
     if m_full:
         year, month, day = int(m_full.group(1)), int(m_full.group(2)), int(m_full.group(3))
-        wd = m_full.group(4)
+        wd = _extract_trailing_weekday(expr[m_full.end() :])
         try:
             dt = date(year, month, day)
         except ValueError:
@@ -66,12 +105,14 @@ def _parse_deterministic_date(
         if tok in expr:
             return None, f"날짜 표현이 애매함 ({expr})"
 
-    # M/D or M월 D일 (+ optional weekday check)
+    # M/D, M.D, M-D, or M월 D일 (+ optional weekday check)
     m_md = re.search(
-        r"(\d{1,2})\s*(?:/|월\s*)(\d{1,2})일?(?:\s*\(?([월화수목금토일])\)?)?", expr
+        r"(?<![\dA-Za-z])(\d{1,2})\s*(?:[./-]|월\s*)(\d{1,2})일?(?!\d)",
+        expr,
     )
     if m_md:
-        month, day, wd = int(m_md.group(1)), int(m_md.group(2)), m_md.group(3)
+        month, day = int(m_md.group(1)), int(m_md.group(2))
+        wd = _extract_trailing_weekday(expr[m_md.end() :])
         ref_dt = saved_dt or base_dt
         year = ref_dt.year
         try:
@@ -107,12 +148,15 @@ def judge_items(
     """AI가 추출한 항목 목록(id, saved_on, text, place_name, place_id, date_expr, urls)을 받아
     코드 규칙으로 3분류(장소·일정·기타), 날짜 확정, 확인 필요, 잊은 것 점검표를 결정론적으로 계산합니다.
     """
-    ids_sig = ",".join(str(item.get("id", idx)) for idx, item in enumerate(extracted_items))
-    cache_key = f"{file_hash}:{base_date}:{len(extracted_items)}:{ids_sig}" if file_hash else ""
+    payload_sig = hashlib.sha256(
+        json.dumps(extracted_items, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()[:16]
+    cache_key = f"{file_hash}:{base_date}:{payload_sig}" if file_hash else ""
     if cache_key and cache_key in RESULT_CACHE:
         return RESULT_CACHE[cache_key]
 
-    base_dt = date.fromisoformat(base_date)
+    base_dt = _safe_parse_iso_date(base_date) or date.today()
+    base_date = base_dt.isoformat()
     places: list[dict[str, Any]] = []
     schedules: list[dict[str, Any]] = []
     others: list[dict[str, Any]] = []
@@ -122,12 +166,25 @@ def judge_items(
 
     for item in extracted_items:
         item_id = item.get("id")
-        saved_on = item.get("saved_on") or base_date
+        raw_saved_on = item.get("saved_on")
         text = (item.get("text") or "").strip()
         place_name = (item.get("place_name") or "").strip() or None
         place_id = (item.get("place_id") or "").strip() or None
         date_expr = (item.get("date_expr") or "").strip() or None
         urls = item.get("urls") or URL_RE.findall(text)
+
+        if raw_saved_on and str(raw_saved_on).strip():
+            parsed_saved = _safe_parse_iso_date(str(raw_saved_on))
+            if parsed_saved is None:
+                needs_check.append(
+                    {"id": item_id, "text": text, "reason": f"저장 날짜 해석 불가 ({raw_saved_on})"}
+                )
+                others.append({"id": item_id, "saved_on": base_date, "text": text, "urls": urls})
+                continue
+            saved_dt = parsed_saved
+        else:
+            saved_dt = base_dt
+        saved_on = saved_dt.isoformat()
 
         # 1) Link-only line check
         stripped_no_url = URL_RE.sub("", text).strip()
@@ -139,7 +196,6 @@ def judge_items(
             continue
 
         # 2) Deterministic date resolution & weekday verification
-        saved_dt = date.fromisoformat(saved_on)
         resolved_dt, check_reason = _parse_deterministic_date(
             date_expr, base_dt, saved_dt=saved_dt
         )
