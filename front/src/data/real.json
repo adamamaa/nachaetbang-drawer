@@ -1,0 +1,1155 @@
+{
+ "rawLines": [
+  "나와의 채팅 님과 카카오톡 대화",
+  "저장한 날짜 : 2026-12-14 14:00:00",
+  "",
+  "--------------- 2026년 10월 12일 월요일 ---------------",
+  "[나] [오전 11:20] 런던베이글뮤지엄 안국 꼭 가보기",
+  "[나] [오후 2:10] 성수 어니언 카페 빵 맛집",
+  "[나] [오후 6:45] 서울국제도서전 10/18 마감 신청해야함",
+  "",
+  "--------------- 2026년 10월 19일 월요일 ---------------",
+  "[나] [오후 1:05] 을지로 만선호프 노가리 골목",
+  "[나] [오후 4:30] 10/25 성수 디올 팝업 종료 전 방문",
+  "[나] [오후 9:12] 쿠팡 무선 이어폰 케이스 https://www.coupang.com/vp/products/123456",
+  "",
+  "--------------- 2026년 10월 28일 수요일 ---------------",
+  "[나] [오전 10:00] 11/1까지 청년 문화예술패스 신청 마감",
+  "[나] [오후 3:22] 11/3 한강 드론 라이트쇼 관람",
+  "[나] [오후 7:15] 장보기: 계란, 우유, 두부, 대파",
+  "",
+  "--------------- 2026년 11월 4일 수요일 ---------------",
+  "[나] [오전 9:40] 11/8 코엑스 카페쇼 티켓 예매 마감",
+  "[나] [오후 1:50] 11/10 부산 국제 불꽃축제 예매 마감",
+  "[나] [오후 5:05] https://www.instagram.com/p/sample_only_link_1/",
+  "",
+  "--------------- 2026년 11월 12일 목요일 ---------------",
+  "[나] [오전 11:15] 11/15 성수 무신사 뷰티 팝업 종료",
+  "[나] [오후 2:30] 11/18 K-핸드메이드페어 사전등록 마감",
+  "[나] [오후 8:00] 올리브영 세일 때 수분크림 사기",
+  "",
+  "--------------- 2026년 11월 20일 금요일 ---------------",
+  "[나] [오전 10:10] 11/25 대학로 연극 얼리버드 마감",
+  "[나] [오후 3:45] 연남동 소이연남 쌀국수 맛집",
+  "[나] [오후 6:20] 11/29까지 서울빛초롱축제 사전 이벤트",
+  "",
+  "--------------- 2026년 11월 28일 토요일 ---------------",
+  "[나] [오후 12:30] 성수동 소문난성수감자탕 점심 추천",
+  "[나] [오후 2:00] 12/2까지 연말정산 미리보기 체크",
+  "[나] [오후 4:15] 12/10 서울디자인페스티벌 조기예매 마감",
+  "[나] [오후 9:00] https://blog.naver.com/sample_only_link_2",
+  "",
+  "--------------- 2026년 12월 2일 수요일 ---------------",
+  "[나] [오전 9:30] 12월 6일 토 결혼식 (민수)",
+  "[나] [오후 1:15] 성수동 카멜커피 성수점",
+  "[나] [오후 3:40] 성수 어니언 카페 다시 가고 싶다",
+  "[나] [오후 6:10] 월말까지 건강검진 예약하기",
+  "",
+  "--------------- 2026년 12월 5일 토요일 ---------------",
+  "[나] [오전 11:00] 연남동 랜디스도넛 포장 추천",
+  "[나] [오후 2:20] 12/12 성수 크리스마스 와인 페어 종료",
+  "[나] [오후 5:50] 홈파티 12/24 아니면 25",
+  "[나] [오후 8:30] 내년 3월 결혼식 정장 맞추기",
+  "",
+  "--------------- 2026년 12월 9일 수요일 ---------------",
+  "[나] [오전 10:45] 성수동 누데이크 성수 케이크",
+  "[나] [오후 1:30] 성수 연말 빈티지 팝업 12/18까지",
+  "[나] [오후 4:10] 청년 월세 지원금 신청 마감 12/20",
+  "[나] [오후 7:00] 책 추천: 퓨처 셀프 메모",
+  "",
+  "--------------- 2026년 12월 12일 토요일 ---------------",
+  "[나] [오전 11:40] 더현대 서울 크리스마스 마켓 12/25까지",
+  "[나] [오후 2:05] 보신각 제야의 종 행사 12/31",
+  "[나] [오후 4:50] 국립현대미술관 사진전 2027/1/11 종료",
+  "[나] [오후 6:15] 2027/1/25 설 연휴 기차표 예매 시작",
+  "[나] [오후 8:20] 2027/2/14 발렌타인 레스토랑 예약",
+  "[나] [오후 10:05] https://www.instagram.com/p/sample_only_link_3/"
+ ],
+ "parse": {
+  "file_hash": "91161aecf172c0f1",
+  "base_date": "2026-12-14",
+  "total_count": 40,
+  "items": [
+   {
+    "id": 1,
+    "saved_on": "2026-10-12",
+    "text": "런던베이글뮤지엄 안국 꼭 가보기",
+    "urls": []
+   },
+   {
+    "id": 2,
+    "saved_on": "2026-10-12",
+    "text": "성수 어니언 카페 빵 맛집",
+    "urls": []
+   },
+   {
+    "id": 3,
+    "saved_on": "2026-10-12",
+    "text": "서울국제도서전 10/18 마감 신청해야함",
+    "urls": []
+   },
+   {
+    "id": 4,
+    "saved_on": "2026-10-19",
+    "text": "을지로 만선호프 노가리 골목",
+    "urls": []
+   },
+   {
+    "id": 5,
+    "saved_on": "2026-10-19",
+    "text": "10/25 성수 디올 팝업 종료 전 방문",
+    "urls": []
+   },
+   {
+    "id": 6,
+    "saved_on": "2026-10-19",
+    "text": "쿠팡 무선 이어폰 케이스 https://www.coupang.com/vp/products/123456",
+    "urls": [
+     "https://www.coupang.com/vp/products/123456"
+    ]
+   },
+   {
+    "id": 7,
+    "saved_on": "2026-10-28",
+    "text": "11/1까지 청년 문화예술패스 신청 마감",
+    "urls": []
+   },
+   {
+    "id": 8,
+    "saved_on": "2026-10-28",
+    "text": "11/3 한강 드론 라이트쇼 관람",
+    "urls": []
+   },
+   {
+    "id": 9,
+    "saved_on": "2026-10-28",
+    "text": "장보기: 계란, 우유, 두부, 대파",
+    "urls": []
+   },
+   {
+    "id": 10,
+    "saved_on": "2026-11-04",
+    "text": "11/8 코엑스 카페쇼 티켓 예매 마감",
+    "urls": []
+   },
+   {
+    "id": 11,
+    "saved_on": "2026-11-04",
+    "text": "11/10 부산 국제 불꽃축제 예매 마감",
+    "urls": []
+   },
+   {
+    "id": 12,
+    "saved_on": "2026-11-04",
+    "text": "https://www.instagram.com/p/sample_only_link_1/",
+    "urls": [
+     "https://www.instagram.com/p/sample_only_link_1/"
+    ]
+   },
+   {
+    "id": 13,
+    "saved_on": "2026-11-12",
+    "text": "11/15 성수 무신사 뷰티 팝업 종료",
+    "urls": []
+   },
+   {
+    "id": 14,
+    "saved_on": "2026-11-12",
+    "text": "11/18 K-핸드메이드페어 사전등록 마감",
+    "urls": []
+   },
+   {
+    "id": 15,
+    "saved_on": "2026-11-12",
+    "text": "올리브영 세일 때 수분크림 사기",
+    "urls": []
+   },
+   {
+    "id": 16,
+    "saved_on": "2026-11-20",
+    "text": "11/25 대학로 연극 얼리버드 마감",
+    "urls": []
+   },
+   {
+    "id": 17,
+    "saved_on": "2026-11-20",
+    "text": "연남동 소이연남 쌀국수 맛집",
+    "urls": []
+   },
+   {
+    "id": 18,
+    "saved_on": "2026-11-20",
+    "text": "11/29까지 서울빛초롱축제 사전 이벤트",
+    "urls": []
+   },
+   {
+    "id": 19,
+    "saved_on": "2026-11-28",
+    "text": "성수동 소문난성수감자탕 점심 추천",
+    "urls": []
+   },
+   {
+    "id": 20,
+    "saved_on": "2026-11-28",
+    "text": "12/2까지 연말정산 미리보기 체크",
+    "urls": []
+   },
+   {
+    "id": 21,
+    "saved_on": "2026-11-28",
+    "text": "12/10 서울디자인페스티벌 조기예매 마감",
+    "urls": []
+   },
+   {
+    "id": 22,
+    "saved_on": "2026-11-28",
+    "text": "https://blog.naver.com/sample_only_link_2",
+    "urls": [
+     "https://blog.naver.com/sample_only_link_2"
+    ]
+   },
+   {
+    "id": 23,
+    "saved_on": "2026-12-02",
+    "text": "12월 6일 토 결혼식 (민수)",
+    "urls": []
+   },
+   {
+    "id": 24,
+    "saved_on": "2026-12-02",
+    "text": "성수동 카멜커피 성수점",
+    "urls": []
+   },
+   {
+    "id": 25,
+    "saved_on": "2026-12-02",
+    "text": "성수 어니언 카페 다시 가고 싶다",
+    "urls": []
+   },
+   {
+    "id": 26,
+    "saved_on": "2026-12-02",
+    "text": "월말까지 건강검진 예약하기",
+    "urls": []
+   },
+   {
+    "id": 27,
+    "saved_on": "2026-12-05",
+    "text": "연남동 랜디스도넛 포장 추천",
+    "urls": []
+   },
+   {
+    "id": 28,
+    "saved_on": "2026-12-05",
+    "text": "12/12 성수 크리스마스 와인 페어 종료",
+    "urls": []
+   },
+   {
+    "id": 29,
+    "saved_on": "2026-12-05",
+    "text": "홈파티 12/24 아니면 25",
+    "urls": []
+   },
+   {
+    "id": 30,
+    "saved_on": "2026-12-05",
+    "text": "내년 3월 결혼식 정장 맞추기",
+    "urls": []
+   },
+   {
+    "id": 31,
+    "saved_on": "2026-12-09",
+    "text": "성수동 누데이크 성수 케이크",
+    "urls": []
+   },
+   {
+    "id": 32,
+    "saved_on": "2026-12-09",
+    "text": "성수 연말 빈티지 팝업 12/18까지",
+    "urls": []
+   },
+   {
+    "id": 33,
+    "saved_on": "2026-12-09",
+    "text": "청년 월세 지원금 신청 마감 12/20",
+    "urls": []
+   },
+   {
+    "id": 34,
+    "saved_on": "2026-12-09",
+    "text": "책 추천: 퓨처 셀프 메모",
+    "urls": []
+   },
+   {
+    "id": 35,
+    "saved_on": "2026-12-12",
+    "text": "더현대 서울 크리스마스 마켓 12/25까지",
+    "urls": []
+   },
+   {
+    "id": 36,
+    "saved_on": "2026-12-12",
+    "text": "보신각 제야의 종 행사 12/31",
+    "urls": []
+   },
+   {
+    "id": 37,
+    "saved_on": "2026-12-12",
+    "text": "국립현대미술관 사진전 2027/1/11 종료",
+    "urls": []
+   },
+   {
+    "id": 38,
+    "saved_on": "2026-12-12",
+    "text": "2027/1/25 설 연휴 기차표 예매 시작",
+    "urls": []
+   },
+   {
+    "id": 39,
+    "saved_on": "2026-12-12",
+    "text": "2027/2/14 발렌타인 레스토랑 예약",
+    "urls": []
+   },
+   {
+    "id": 40,
+    "saved_on": "2026-12-12",
+    "text": "https://www.instagram.com/p/sample_only_link_3/",
+    "urls": [
+     "https://www.instagram.com/p/sample_only_link_3/"
+    ]
+   }
+  ]
+ },
+ "extracted": [
+  {
+   "id": 1,
+   "saved_on": "2026-10-12",
+   "text": "런던베이글뮤지엄 안국 꼭 가보기",
+   "urls": [],
+   "place_name": "런던베이글뮤지엄 안국",
+   "date_expr": null
+  },
+  {
+   "id": 2,
+   "saved_on": "2026-10-12",
+   "text": "성수 어니언 카페 빵 맛집",
+   "urls": [],
+   "place_name": "성수 어니언 카페",
+   "date_expr": null
+  },
+  {
+   "id": 3,
+   "saved_on": "2026-10-12",
+   "text": "서울국제도서전 10/18 마감 신청해야함",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "10/18"
+  },
+  {
+   "id": 4,
+   "saved_on": "2026-10-19",
+   "text": "을지로 만선호프 노가리 골목",
+   "urls": [],
+   "place_name": "을지로 만선호프",
+   "date_expr": null
+  },
+  {
+   "id": 5,
+   "saved_on": "2026-10-19",
+   "text": "10/25 성수 디올 팝업 종료 전 방문",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "10/25"
+  },
+  {
+   "id": 6,
+   "saved_on": "2026-10-19",
+   "text": "쿠팡 무선 이어폰 케이스 https://www.coupang.com/vp/products/123456",
+   "urls": [
+    "https://www.coupang.com/vp/products/123456"
+   ],
+   "place_name": null,
+   "date_expr": null
+  },
+  {
+   "id": 7,
+   "saved_on": "2026-10-28",
+   "text": "11/1까지 청년 문화예술패스 신청 마감",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/1"
+  },
+  {
+   "id": 8,
+   "saved_on": "2026-10-28",
+   "text": "11/3 한강 드론 라이트쇼 관람",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/3"
+  },
+  {
+   "id": 9,
+   "saved_on": "2026-10-28",
+   "text": "장보기: 계란, 우유, 두부, 대파",
+   "urls": [],
+   "place_name": null,
+   "date_expr": null
+  },
+  {
+   "id": 10,
+   "saved_on": "2026-11-04",
+   "text": "11/8 코엑스 카페쇼 티켓 예매 마감",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/8"
+  },
+  {
+   "id": 11,
+   "saved_on": "2026-11-04",
+   "text": "11/10 부산 국제 불꽃축제 예매 마감",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/10"
+  },
+  {
+   "id": 12,
+   "saved_on": "2026-11-04",
+   "text": "https://www.instagram.com/p/sample_only_link_1/",
+   "urls": [
+    "https://www.instagram.com/p/sample_only_link_1/"
+   ],
+   "place_name": null,
+   "date_expr": null
+  },
+  {
+   "id": 13,
+   "saved_on": "2026-11-12",
+   "text": "11/15 성수 무신사 뷰티 팝업 종료",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/15"
+  },
+  {
+   "id": 14,
+   "saved_on": "2026-11-12",
+   "text": "11/18 K-핸드메이드페어 사전등록 마감",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/18"
+  },
+  {
+   "id": 15,
+   "saved_on": "2026-11-12",
+   "text": "올리브영 세일 때 수분크림 사기",
+   "urls": [],
+   "place_name": null,
+   "date_expr": null
+  },
+  {
+   "id": 16,
+   "saved_on": "2026-11-20",
+   "text": "11/25 대학로 연극 얼리버드 마감",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/25"
+  },
+  {
+   "id": 17,
+   "saved_on": "2026-11-20",
+   "text": "연남동 소이연남 쌀국수 맛집",
+   "urls": [],
+   "place_name": "연남동 소이연남",
+   "date_expr": null
+  },
+  {
+   "id": 18,
+   "saved_on": "2026-11-20",
+   "text": "11/29까지 서울빛초롱축제 사전 이벤트",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "11/29"
+  },
+  {
+   "id": 19,
+   "saved_on": "2026-11-28",
+   "text": "성수동 소문난성수감자탕 점심 추천",
+   "urls": [],
+   "place_name": "성수동 소문난성수감자탕",
+   "date_expr": null
+  },
+  {
+   "id": 20,
+   "saved_on": "2026-11-28",
+   "text": "12/2까지 연말정산 미리보기 체크",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/2"
+  },
+  {
+   "id": 21,
+   "saved_on": "2026-11-28",
+   "text": "12/10 서울디자인페스티벌 조기예매 마감",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/10"
+  },
+  {
+   "id": 22,
+   "saved_on": "2026-11-28",
+   "text": "https://blog.naver.com/sample_only_link_2",
+   "urls": [
+    "https://blog.naver.com/sample_only_link_2"
+   ],
+   "place_name": null,
+   "date_expr": null
+  },
+  {
+   "id": 23,
+   "saved_on": "2026-12-02",
+   "text": "12월 6일 토 결혼식 (민수)",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12월 6일 토"
+  },
+  {
+   "id": 24,
+   "saved_on": "2026-12-02",
+   "text": "성수동 카멜커피 성수점",
+   "urls": [],
+   "place_name": "성수동 카멜커피 성수점",
+   "date_expr": null
+  },
+  {
+   "id": 25,
+   "saved_on": "2026-12-02",
+   "text": "성수 어니언 카페 다시 가고 싶다",
+   "urls": [],
+   "place_name": "성수 어니언 카페",
+   "date_expr": null
+  },
+  {
+   "id": 26,
+   "saved_on": "2026-12-02",
+   "text": "월말까지 건강검진 예약하기",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "월말"
+  },
+  {
+   "id": 27,
+   "saved_on": "2026-12-05",
+   "text": "연남동 랜디스도넛 포장 추천",
+   "urls": [],
+   "place_name": "연남동 랜디스도넛",
+   "date_expr": null
+  },
+  {
+   "id": 28,
+   "saved_on": "2026-12-05",
+   "text": "12/12 성수 크리스마스 와인 페어 종료",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/12"
+  },
+  {
+   "id": 29,
+   "saved_on": "2026-12-05",
+   "text": "홈파티 12/24 아니면 25",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/24 아니면 25"
+  },
+  {
+   "id": 30,
+   "saved_on": "2026-12-05",
+   "text": "내년 3월 결혼식 정장 맞추기",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "내년 3월"
+  },
+  {
+   "id": 31,
+   "saved_on": "2026-12-09",
+   "text": "성수동 누데이크 성수 케이크",
+   "urls": [],
+   "place_name": "성수동 누데이크 성수",
+   "date_expr": null
+  },
+  {
+   "id": 32,
+   "saved_on": "2026-12-09",
+   "text": "성수 연말 빈티지 팝업 12/18까지",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/18"
+  },
+  {
+   "id": 33,
+   "saved_on": "2026-12-09",
+   "text": "청년 월세 지원금 신청 마감 12/20",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/20"
+  },
+  {
+   "id": 34,
+   "saved_on": "2026-12-09",
+   "text": "책 추천: 퓨처 셀프 메모",
+   "urls": [],
+   "place_name": null,
+   "date_expr": null
+  },
+  {
+   "id": 35,
+   "saved_on": "2026-12-12",
+   "text": "더현대 서울 크리스마스 마켓 12/25까지",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/25"
+  },
+  {
+   "id": 36,
+   "saved_on": "2026-12-12",
+   "text": "보신각 제야의 종 행사 12/31",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "12/31"
+  },
+  {
+   "id": 37,
+   "saved_on": "2026-12-12",
+   "text": "국립현대미술관 사진전 2027/1/11 종료",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "2027/1/11"
+  },
+  {
+   "id": 38,
+   "saved_on": "2026-12-12",
+   "text": "2027/1/25 설 연휴 기차표 예매 시작",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "2027/1/25"
+  },
+  {
+   "id": 39,
+   "saved_on": "2026-12-12",
+   "text": "2027/2/14 발렌타인 레스토랑 예약",
+   "urls": [],
+   "place_name": null,
+   "date_expr": "2027/2/14"
+  },
+  {
+   "id": 40,
+   "saved_on": "2026-12-12",
+   "text": "https://www.instagram.com/p/sample_only_link_3/",
+   "urls": [
+    "https://www.instagram.com/p/sample_only_link_3/"
+   ],
+   "place_name": null,
+   "date_expr": null
+  }
+ ],
+ "judge": {
+  "base_date": "2026-12-14",
+  "summary": {
+   "total": 40,
+   "places_count": 8,
+   "schedules_count": 20,
+   "others_count": 11,
+   "past_count": 13,
+   "urgent_7days_count": 2,
+   "forgotten_places_count": 4,
+   "needs_check_count": 7
+  },
+  "urgent_7days": [
+   {
+    "id": 32,
+    "saved_on": "2026-12-09",
+    "text": "성수 연말 빈티지 팝업 12/18까지",
+    "date": "2026-12-18",
+    "d_day": 4,
+    "status": "7일 이내 마감"
+   },
+   {
+    "id": 33,
+    "saved_on": "2026-12-09",
+    "text": "청년 월세 지원금 신청 마감 12/20",
+    "date": "2026-12-20",
+    "d_day": 6,
+    "status": "7일 이내 마감"
+   }
+  ],
+  "upcoming_schedules": [
+   {
+    "id": 35,
+    "saved_on": "2026-12-12",
+    "text": "더현대 서울 크리스마스 마켓 12/25까지",
+    "date": "2026-12-25",
+    "d_day": 11,
+    "status": "다가오는 일정"
+   },
+   {
+    "id": 36,
+    "saved_on": "2026-12-12",
+    "text": "보신각 제야의 종 행사 12/31",
+    "date": "2026-12-31",
+    "d_day": 17,
+    "status": "다가오는 일정"
+   },
+   {
+    "id": 37,
+    "saved_on": "2026-12-12",
+    "text": "국립현대미술관 사진전 2027/1/11 종료",
+    "date": "2027-01-11",
+    "d_day": 28,
+    "status": "다가오는 일정"
+   },
+   {
+    "id": 38,
+    "saved_on": "2026-12-12",
+    "text": "2027/1/25 설 연휴 기차표 예매 시작",
+    "date": "2027-01-25",
+    "d_day": 42,
+    "status": "다가오는 일정"
+   },
+   {
+    "id": 39,
+    "saved_on": "2026-12-12",
+    "text": "2027/2/14 발렌타인 레스토랑 예약",
+    "date": "2027-02-14",
+    "d_day": 62,
+    "status": "다가오는 일정"
+   }
+  ],
+  "past_schedules": [
+   {
+    "id": 3,
+    "saved_on": "2026-10-12",
+    "text": "서울국제도서전 10/18 마감 신청해야함",
+    "date": "2026-10-18",
+    "d_day": -57,
+    "status": "이미 지남"
+   },
+   {
+    "id": 5,
+    "saved_on": "2026-10-19",
+    "text": "10/25 성수 디올 팝업 종료 전 방문",
+    "date": "2026-10-25",
+    "d_day": -50,
+    "status": "이미 지남"
+   },
+   {
+    "id": 7,
+    "saved_on": "2026-10-28",
+    "text": "11/1까지 청년 문화예술패스 신청 마감",
+    "date": "2026-11-01",
+    "d_day": -43,
+    "status": "이미 지남"
+   },
+   {
+    "id": 8,
+    "saved_on": "2026-10-28",
+    "text": "11/3 한강 드론 라이트쇼 관람",
+    "date": "2026-11-03",
+    "d_day": -41,
+    "status": "이미 지남"
+   },
+   {
+    "id": 10,
+    "saved_on": "2026-11-04",
+    "text": "11/8 코엑스 카페쇼 티켓 예매 마감",
+    "date": "2026-11-08",
+    "d_day": -36,
+    "status": "이미 지남"
+   },
+   {
+    "id": 11,
+    "saved_on": "2026-11-04",
+    "text": "11/10 부산 국제 불꽃축제 예매 마감",
+    "date": "2026-11-10",
+    "d_day": -34,
+    "status": "이미 지남"
+   },
+   {
+    "id": 13,
+    "saved_on": "2026-11-12",
+    "text": "11/15 성수 무신사 뷰티 팝업 종료",
+    "date": "2026-11-15",
+    "d_day": -29,
+    "status": "이미 지남"
+   },
+   {
+    "id": 14,
+    "saved_on": "2026-11-12",
+    "text": "11/18 K-핸드메이드페어 사전등록 마감",
+    "date": "2026-11-18",
+    "d_day": -26,
+    "status": "이미 지남"
+   },
+   {
+    "id": 16,
+    "saved_on": "2026-11-20",
+    "text": "11/25 대학로 연극 얼리버드 마감",
+    "date": "2026-11-25",
+    "d_day": -19,
+    "status": "이미 지남"
+   },
+   {
+    "id": 18,
+    "saved_on": "2026-11-20",
+    "text": "11/29까지 서울빛초롱축제 사전 이벤트",
+    "date": "2026-11-29",
+    "d_day": -15,
+    "status": "이미 지남"
+   },
+   {
+    "id": 20,
+    "saved_on": "2026-11-28",
+    "text": "12/2까지 연말정산 미리보기 체크",
+    "date": "2026-12-02",
+    "d_day": -12,
+    "status": "이미 지남"
+   },
+   {
+    "id": 21,
+    "saved_on": "2026-11-28",
+    "text": "12/10 서울디자인페스티벌 조기예매 마감",
+    "date": "2026-12-10",
+    "d_day": -4,
+    "status": "이미 지남"
+   },
+   {
+    "id": 28,
+    "saved_on": "2026-12-05",
+    "text": "12/12 성수 크리스마스 와인 페어 종료",
+    "date": "2026-12-12",
+    "d_day": -2,
+    "status": "이미 지남"
+   }
+  ],
+  "forgotten_places": [
+   {
+    "id": 1,
+    "saved_on": "2026-10-12",
+    "place_id": null,
+    "place_name": "런던베이글뮤지엄 안국",
+    "text": "런던베이글뮤지엄 안국 꼭 가보기",
+    "days_old": 63,
+    "forgotten_3weeks": true,
+    "duplicate_count": 1
+   },
+   {
+    "id": 2,
+    "saved_on": "2026-10-12",
+    "place_id": null,
+    "place_name": "성수 어니언 카페",
+    "text": "성수 어니언 카페 빵 맛집",
+    "days_old": 63,
+    "forgotten_3weeks": true,
+    "duplicate_count": 2
+   },
+   {
+    "id": 4,
+    "saved_on": "2026-10-19",
+    "place_id": null,
+    "place_name": "을지로 만선호프",
+    "text": "을지로 만선호프 노가리 골목",
+    "days_old": 56,
+    "forgotten_3weeks": true,
+    "duplicate_count": 1
+   }
+  ],
+  "revisit_saturday": "2026-12-19",
+  "places": [
+   {
+    "id": 1,
+    "saved_on": "2026-10-12",
+    "place_id": null,
+    "place_name": "런던베이글뮤지엄 안국",
+    "text": "런던베이글뮤지엄 안국 꼭 가보기",
+    "days_old": 63,
+    "forgotten_3weeks": true,
+    "duplicate_count": 1
+   },
+   {
+    "id": 2,
+    "saved_on": "2026-10-12",
+    "place_id": null,
+    "place_name": "성수 어니언 카페",
+    "text": "성수 어니언 카페 빵 맛집",
+    "days_old": 63,
+    "forgotten_3weeks": true,
+    "duplicate_count": 2
+   },
+   {
+    "id": 4,
+    "saved_on": "2026-10-19",
+    "place_id": null,
+    "place_name": "을지로 만선호프",
+    "text": "을지로 만선호프 노가리 골목",
+    "days_old": 56,
+    "forgotten_3weeks": true,
+    "duplicate_count": 1
+   },
+   {
+    "id": 17,
+    "saved_on": "2026-11-20",
+    "place_id": null,
+    "place_name": "연남동 소이연남",
+    "text": "연남동 소이연남 쌀국수 맛집",
+    "days_old": 24,
+    "forgotten_3weeks": true,
+    "duplicate_count": 1
+   },
+   {
+    "id": 19,
+    "saved_on": "2026-11-28",
+    "place_id": null,
+    "place_name": "성수동 소문난성수감자탕",
+    "text": "성수동 소문난성수감자탕 점심 추천",
+    "days_old": 16,
+    "forgotten_3weeks": false,
+    "duplicate_count": 1
+   },
+   {
+    "id": 24,
+    "saved_on": "2026-12-02",
+    "place_id": null,
+    "place_name": "성수동 카멜커피 성수점",
+    "text": "성수동 카멜커피 성수점",
+    "days_old": 12,
+    "forgotten_3weeks": false,
+    "duplicate_count": 1
+   },
+   {
+    "id": 27,
+    "saved_on": "2026-12-05",
+    "place_id": null,
+    "place_name": "연남동 랜디스도넛",
+    "text": "연남동 랜디스도넛 포장 추천",
+    "days_old": 9,
+    "forgotten_3weeks": false,
+    "duplicate_count": 1
+   },
+   {
+    "id": 31,
+    "saved_on": "2026-12-09",
+    "place_id": null,
+    "place_name": "성수동 누데이크 성수",
+    "text": "성수동 누데이크 성수 케이크",
+    "days_old": 5,
+    "forgotten_3weeks": false,
+    "duplicate_count": 1
+   }
+  ],
+  "needs_check": [
+   {
+    "id": 12,
+    "text": "https://www.instagram.com/p/sample_only_link_1/",
+    "reason": "링크만 있는 줄 (내용 확인 필요)"
+   },
+   {
+    "id": 22,
+    "text": "https://blog.naver.com/sample_only_link_2",
+    "reason": "링크만 있는 줄 (내용 확인 필요)"
+   },
+   {
+    "id": 23,
+    "text": "12월 6일 토 결혼식 (민수)",
+    "reason": "날짜와 요일 불일치 (2026/12/6은 일요일, 표기: 토)"
+   },
+   {
+    "id": 26,
+    "text": "월말까지 건강검진 예약하기",
+    "reason": "날짜 표현이 애매함 (월말)"
+   },
+   {
+    "id": 29,
+    "text": "홈파티 12/24 아니면 25",
+    "reason": "후보 날짜 여러 개 (12/24 아니면 25)"
+   },
+   {
+    "id": 30,
+    "text": "내년 3월 결혼식 정장 맞추기",
+    "reason": "날짜 표현이 애매함 (내년 3월)"
+   },
+   {
+    "id": 40,
+    "text": "https://www.instagram.com/p/sample_only_link_3/",
+    "reason": "링크만 있는 줄 (내용 확인 필요)"
+   }
+  ],
+  "others": [
+   {
+    "id": 6,
+    "saved_on": "2026-10-19",
+    "text": "쿠팡 무선 이어폰 케이스 https://www.coupang.com/vp/products/123456",
+    "urls": [
+     "https://www.coupang.com/vp/products/123456"
+    ]
+   },
+   {
+    "id": 9,
+    "saved_on": "2026-10-28",
+    "text": "장보기: 계란, 우유, 두부, 대파",
+    "urls": []
+   },
+   {
+    "id": 12,
+    "saved_on": "2026-11-04",
+    "text": "https://www.instagram.com/p/sample_only_link_1/",
+    "urls": [
+     "https://www.instagram.com/p/sample_only_link_1/"
+    ]
+   },
+   {
+    "id": 15,
+    "saved_on": "2026-11-12",
+    "text": "올리브영 세일 때 수분크림 사기",
+    "urls": []
+   },
+   {
+    "id": 22,
+    "saved_on": "2026-11-28",
+    "text": "https://blog.naver.com/sample_only_link_2",
+    "urls": [
+     "https://blog.naver.com/sample_only_link_2"
+    ]
+   },
+   {
+    "id": 23,
+    "saved_on": "2026-12-02",
+    "text": "12월 6일 토 결혼식 (민수)",
+    "urls": []
+   },
+   {
+    "id": 26,
+    "saved_on": "2026-12-02",
+    "text": "월말까지 건강검진 예약하기",
+    "urls": []
+   },
+   {
+    "id": 29,
+    "saved_on": "2026-12-05",
+    "text": "홈파티 12/24 아니면 25",
+    "urls": []
+   },
+   {
+    "id": 30,
+    "saved_on": "2026-12-05",
+    "text": "내년 3월 결혼식 정장 맞추기",
+    "urls": []
+   },
+   {
+    "id": 34,
+    "saved_on": "2026-12-09",
+    "text": "책 추천: 퓨처 셀프 메모",
+    "urls": []
+   },
+   {
+    "id": 40,
+    "saved_on": "2026-12-12",
+    "text": "https://www.instagram.com/p/sample_only_link_3/",
+    "urls": [
+     "https://www.instagram.com/p/sample_only_link_3/"
+    ]
+   }
+  ]
+ },
+ "calendar": {
+  "count": 6,
+  "google_calendar_links": [
+   {
+    "title": "성수 연말 빈티지 팝업 12/18까지",
+    "date": "2026-12-18",
+    "google_calendar_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%EC%84%B1%EC%88%98%20%EC%97%B0%EB%A7%90%20%EB%B9%88%ED%8B%B0%EC%A7%80%20%ED%8C%9D%EC%97%85%2012/18%EA%B9%8C%EC%A7%80&dates=20261218T100000/20261218T110000&ctz=Asia/Seoul&details=%EB%82%98%EC%B1%97%EB%B0%A9%20%EC%84%9C%EB%9E%8D%20%EB%B9%84%EC%84%9C%EC%97%90%EC%84%9C%20%EC%83%9D%EC%84%B1%EB%90%9C%20%EC%9D%BC%EC%A0%95"
+   },
+   {
+    "title": "청년 월세 지원금 신청 마감 12/20",
+    "date": "2026-12-20",
+    "google_calendar_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%EC%B2%AD%EB%85%84%20%EC%9B%94%EC%84%B8%20%EC%A7%80%EC%9B%90%EA%B8%88%20%EC%8B%A0%EC%B2%AD%20%EB%A7%88%EA%B0%90%2012/20&dates=20261220T100000/20261220T110000&ctz=Asia/Seoul&details=%EB%82%98%EC%B1%97%EB%B0%A9%20%EC%84%9C%EB%9E%8D%20%EB%B9%84%EC%84%9C%EC%97%90%EC%84%9C%20%EC%83%9D%EC%84%B1%EB%90%9C%20%EC%9D%BC%EC%A0%95"
+   },
+   {
+    "title": "더현대 서울 크리스마스 마켓 12/25까지",
+    "date": "2026-12-25",
+    "google_calendar_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%EB%8D%94%ED%98%84%EB%8C%80%20%EC%84%9C%EC%9A%B8%20%ED%81%AC%EB%A6%AC%EC%8A%A4%EB%A7%88%EC%8A%A4%20%EB%A7%88%EC%BC%93%2012/25%EA%B9%8C%EC%A7%80&dates=20261225T100000/20261225T110000&ctz=Asia/Seoul&details=%EB%82%98%EC%B1%97%EB%B0%A9%20%EC%84%9C%EB%9E%8D%20%EB%B9%84%EC%84%9C%EC%97%90%EC%84%9C%20%EC%83%9D%EC%84%B1%EB%90%9C%20%EC%9D%BC%EC%A0%95"
+   },
+   {
+    "title": "보신각 제야의 종 행사 12/31",
+    "date": "2026-12-31",
+    "google_calendar_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%EB%B3%B4%EC%8B%A0%EA%B0%81%20%EC%A0%9C%EC%95%BC%EC%9D%98%20%EC%A2%85%20%ED%96%89%EC%82%AC%2012/31&dates=20261231T100000/20261231T110000&ctz=Asia/Seoul&details=%EB%82%98%EC%B1%97%EB%B0%A9%20%EC%84%9C%EB%9E%8D%20%EB%B9%84%EC%84%9C%EC%97%90%EC%84%9C%20%EC%83%9D%EC%84%B1%EB%90%9C%20%EC%9D%BC%EC%A0%95"
+   },
+   {
+    "title": "국립현대미술관 사진전 2027/1/11 종료",
+    "date": "2027-01-11",
+    "google_calendar_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80%20%EC%82%AC%EC%A7%84%EC%A0%84%202027/1/11%20%EC%A2%85%EB%A3%8C&dates=20270111T100000/20270111T110000&ctz=Asia/Seoul&details=%EB%82%98%EC%B1%97%EB%B0%A9%20%EC%84%9C%EB%9E%8D%20%EB%B9%84%EC%84%9C%EC%97%90%EC%84%9C%20%EC%83%9D%EC%84%B1%EB%90%9C%20%EC%9D%BC%EC%A0%95"
+   },
+   {
+    "title": "다시 보기: 런던베이글뮤지엄 안국, 성수 어니언 카페, 을지로 만선호프",
+    "date": "2026-12-19",
+    "google_calendar_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%EB%8B%A4%EC%8B%9C%20%EB%B3%B4%EA%B8%B0%3A%20%EB%9F%B0%EB%8D%98%EB%B2%A0%EC%9D%B4%EA%B8%80%EB%AE%A4%EC%A7%80%EC%97%84%20%EC%95%88%EA%B5%AD%2C%20%EC%84%B1%EC%88%98%20%EC%96%B4%EB%8B%88%EC%96%B8%20%EC%B9%B4%ED%8E%98%2C%20%EC%9D%84%EC%A7%80%EB%A1%9C%20%EB%A7%8C%EC%84%A0%ED%98%B8%ED%94%84&dates=20261219T110000/20261219T120000&ctz=Asia/Seoul&details=%EB%82%98%EC%B1%97%EB%B0%A9%20%EC%84%9C%EB%9E%8D%20%EB%B9%84%EC%84%9C%EC%97%90%EC%84%9C%20%EC%83%9D%EC%84%B1%EB%90%9C%20%EC%9D%BC%EC%A0%95"
+   }
+  ],
+  "ics_content": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Nachaetbang Drawer//KR\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-TIMEZONE:Asia/Seoul\r\nBEGIN:VEVENT\r\nUID:fce8bc9f83a5@nachaetbang\r\nDTSTAMP:20261218T010000Z\r\nSUMMARY:성수 연말 빈티지 팝업 12/18까지\r\nDESCRIPTION:나챗방 서랍 비서에서 생성된 일정\r\nDTSTART:20261218T010000Z\r\nDTEND:20261218T020000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:성수 연말 빈티지 팝업 12/18까지 하루 전 오전 9시 알림\r\nTRIGGER;VALUE=DATE-TIME:20261217T000000Z\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:9febe6be7acc@nachaetbang\r\nDTSTAMP:20261220T010000Z\r\nSUMMARY:청년 월세 지원금 신청 마감 12/20\r\nDESCRIPTION:나챗방 서랍 비서에서 생성된 일정\r\nDTSTART:20261220T010000Z\r\nDTEND:20261220T020000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:청년 월세 지원금 신청 마감 12/20 하루 전 오전 9시 알림\r\nTRIGGER;VALUE=DATE-TIME:20261219T000000Z\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:eb63c0be75f5@nachaetbang\r\nDTSTAMP:20261225T010000Z\r\nSUMMARY:더현대 서울 크리스마스 마켓 12/25까지\r\nDESCRIPTION:나챗방 서랍 비서에서 생성된 일정\r\nDTSTART:20261225T010000Z\r\nDTEND:20261225T020000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:더현대 서울 크리스마스 마켓 12/25까지 하루 전 오전 9시 알림\r\nTRIGGER;VALUE=DATE-TIME:20261224T000000Z\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:fe9d3fe5f234@nachaetbang\r\nDTSTAMP:20261231T010000Z\r\nSUMMARY:보신각 제야의 종 행사 12/31\r\nDESCRIPTION:나챗방 서랍 비서에서 생성된 일정\r\nDTSTART:20261231T010000Z\r\nDTEND:20261231T020000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:보신각 제야의 종 행사 12/31 하루 전 오전 9시 알림\r\nTRIGGER;VALUE=DATE-TIME:20261230T000000Z\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b34f962ab70f@nachaetbang\r\nDTSTAMP:20270111T010000Z\r\nSUMMARY:국립현대미술관 사진전 2027/1/11 종료\r\nDESCRIPTION:나챗방 서랍 비서에서 생성된 일정\r\nDTSTART:20270111T010000Z\r\nDTEND:20270111T020000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:국립현대미술관 사진전 2027/1/11 종료 하루 전 오전 9시 알림\r\nTRIGGER;VALUE=DATE-TIME:20270110T000000Z\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:d565377d597c@nachaetbang\r\nDTSTAMP:20261219T020000Z\r\nSUMMARY:다시 보기: 런던베이글뮤지엄 안국\\, 성수 어니언 카페\\, 을지로 만선호프\r\nDESCRIPTION:나챗방 서랍 비서에서 생성된 일정\r\nDTSTART:20261219T020000Z\r\nDTEND:20261219T030000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:다시 보기: 런던베이글뮤지엄 안국\\, 성수 어니언 카페\\, 을지로 만선호프 하루 전 오전 9시 알림\r\nTRIGGER;VALUE=DATE-TIME:20261218T000000Z\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR"
+ },
+ "events": [
+  {
+   "title": "성수 연말 빈티지 팝업 12/18까지",
+   "date": "2026-12-18"
+  },
+  {
+   "title": "청년 월세 지원금 신청 마감 12/20",
+   "date": "2026-12-20"
+  },
+  {
+   "title": "더현대 서울 크리스마스 마켓 12/25까지",
+   "date": "2026-12-25"
+  },
+  {
+   "title": "보신각 제야의 종 행사 12/31",
+   "date": "2026-12-31"
+  },
+  {
+   "title": "국립현대미술관 사진전 2027/1/11 종료",
+   "date": "2027-01-11"
+  },
+  {
+   "title": "다시 보기: 런던베이글뮤지엄 안국, 성수 어니언 카페, 을지로 만선호프",
+   "date": "2026-12-19",
+   "start_time": "11:00"
+  }
+ ],
+ "tools": [
+  {
+   "name": "parse_export",
+   "title": "카카오톡 대화 내보내기 파싱",
+   "description": "카카오톡 대화 내보내기 텍스트(.txt 또는 CSV)를 파싱해 저장 기준일, 파일 해시, 메시지 목록을 반환합니다. use_sample이 true이면 내장 샘플 데이터를 반환합니다."
+  },
+  {
+   "name": "judge_items",
+   "title": "메시지 분류 및 일정·장소 판정",
+   "description": "항목 목록을 규칙 기반으로 3분류(장소·일정·기타)하고 확정 날짜, 요일 일치 여부, 확인 필요 사유, 요약 집계를 계산해 반환합니다."
+  },
+  {
+   "name": "find_place",
+   "title": "카카오맵 장소 검색",
+   "description": "카카오 로컬 API로 장소명을 검색해 장소 ID, 주소, 카테고리, 전화번호, 카카오맵 URL을 반환합니다."
+  },
+  {
+   "name": "read_link",
+   "title": "공개 링크 메타데이터 및 본문 조회",
+   "description": "공개 URL(인스타그램·스레드·X·블로그·유튜브·지도 링크)의 게시물 본문 텍스트, 영상 제목 또는 지도 서비스 종류를 조회해 반환합니다."
+  },
+  {
+   "name": "make_calendar",
+   "title": "캘린더 일정 및 알림 생성",
+   "description": "확정 일정 목록으로 전날 오전 9시(KST) 알림(VALARM)이 포함된 iCalendar(.ics) 문자열과 구글 캘린더 등록 URL을 생성해 반환합니다."
+  },
+  {
+   "name": "load_channel_items",
+   "title": "채널 보관 메모 목록 조회",
+   "description": "서버 메모리에 보관된 채널 수신 메모 목록을 조회해 반환합니다."
+  }
+ ]
+}
