@@ -5,283 +5,670 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>나챗방 서랍 비서 — 모바일 챗봇 시연 화면 (운영 엔드포인트 실시간 호출)</title>
 <style>
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/fonts/Pretendard-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/fonts/Pretendard-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/fonts/Pretendard-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/fonts/Pretendard-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/fonts/Pretendard-ExtraBold.woff2") format("woff2");
+    font-weight: 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+
   :root {
-    --bg-stage: #0f172a;
-    --panel-bg: #1e293b;
-    --panel-border: #334155;
+    --bg-stage: #090e1a;
+    --panel-bg: rgba(19, 28, 46, 0.88);
+    --panel-surface: #0d1424;
+    --panel-border: rgba(148, 163, 184, 0.18);
+    --panel-border-strong: rgba(56, 189, 248, 0.45);
     --text-light: #f8fafc;
+    --text-soft: #cbd5e1;
     --text-muted: #94a3b8;
     --kakao-bg: #b2c7d9;
+    --kakao-header: #a7bdd0;
     --kakao-yellow: #fee500;
     --kakao-brown: #3c1e1e;
     --accent: #38bdf8;
+    --accent-blue: #3b82f6;
     --green: #22c55e;
+    --amber: #f59e0b;
+    --danger: #f87171;
+    --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    --stage-height: min(830px, calc(100vh - 36px));
   }
+
   * { box-sizing: border-box; }
-  body {
+
+  html, body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 70%);
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background:
+      radial-gradient(900px 600px at 14% 12%, rgba(56, 189, 248, 0.14), transparent 65%),
+      radial-gradient(760px 540px at 88% 85%, rgba(254, 229, 0, 0.08), transparent 62%),
+      radial-gradient(circle at 50% 0%, #152238 0%, var(--bg-stage) 72%);
+    font-family: var(--font-sans);
     color: var(--text-light);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 18px 22px;
   }
+
+  /* Custom subtle scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
   .stage {
     width: 100%;
-    max-width: 1240px;
+    max-width: 1260px;
     display: grid;
-    grid-template-columns: 440px 1fr;
+    grid-template-columns: 432px minmax(0, 1fr);
     gap: 26px;
     align-items: stretch;
   }
 
-  /* Left: Smartphone Mockup */
+  /* =========================================================
+     LEFT: Smartphone Mockup (KakaoTalk-style Chat)
+     ========================================================= */
   .phone-shell {
-    background: #0b0f19;
-    border: 6px solid #334155;
-    border-radius: 40px;
+    position: relative;
+    background: linear-gradient(145deg, #1b2436 0%, #0a0f1c 55%, #111827 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    border-radius: 44px;
     padding: 12px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+      0 1px 0 rgba(255, 255, 255, 0.14) inset;
     display: flex;
     flex-direction: column;
-    height: 820px;
+    height: var(--stage-height);
+    min-height: 620px;
   }
+
   .phone-screen {
+    position: relative;
     background: var(--kakao-bg);
-    border-radius: 30px;
+    border-radius: 33px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     flex: 1;
     color: #111827;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15) inset;
   }
+
   .status-bar {
-    background: #a5bdd1;
-    padding: 8px 18px 4px;
+    position: relative;
+    background: var(--kakao-header);
+    padding: 9px 22px 5px;
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    align-items: center;
+    font-size: 11.5px;
     font-weight: 700;
     color: #1e293b;
+    font-variant-numeric: tabular-nums;
   }
+
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    transform: translateX(-50%);
+    width: 82px;
+    height: 18px;
+    background: #090d16;
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .status-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .battery-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.12);
+    font-size: 10px;
+    font-weight: 800;
+  }
+
   .chat-header {
-    background: #a5bdd1;
-    padding: 8px 16px 12px;
+    background: var(--kakao-header);
+    padding: 7px 15px 11px;
     border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
+
   .chat-title-wrap {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
   }
+
   .avatar {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 14px;
-    background: var(--kakao-yellow);
+    background: linear-gradient(145deg, #ffeb3b 0%, #fee500 65%, #facc15 100%);
     color: var(--kakao-brown);
     font-weight: 800;
-    font-size: 16px;
+    font-size: 14px;
+    letter-spacing: -0.5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(60, 30, 30, 0.16);
   }
+
   .chat-title {
     font-size: 15px;
     font-weight: 800;
     color: #0f172a;
     line-height: 1.2;
+    letter-spacing: -0.3px;
   }
+
   .chat-sub {
     font-size: 11px;
+    font-weight: 500;
     color: #334155;
     display: flex;
     align-items: center;
     gap: 5px;
     margin-top: 2px;
   }
+
   .live-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: #16a34a;
     display: inline-block;
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.65);
+    animation: pulseGreen 2.2s infinite;
   }
+
+  @keyframes pulseGreen {
+    0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6); }
+    70% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+  }
+
   .drawer-pill {
-    background: rgba(15, 23, 42, 0.78);
-    color: #fff;
+    background: rgba(15, 23, 42, 0.82);
+    color: #f8fafc;
     font-size: 11px;
     font-weight: 700;
     padding: 5px 10px;
     border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .drawer-pill:hover {
+    background: #0f172a;
+    transform: translateY(-1px);
   }
 
   .chat-body {
     flex: 1;
     overflow-y: auto;
-    padding: 14px 12px;
+    padding: 14px 12px 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
+    scroll-behavior: smooth;
   }
+
   .date-chip {
     align-self: center;
-    background: rgba(15, 23, 42, 0.2);
+    background: rgba(15, 23, 42, 0.22);
+    backdrop-filter: blur(4px);
     color: #fff;
     font-size: 11px;
+    font-weight: 600;
     padding: 3px 12px;
     border-radius: 999px;
-    margin: 4px 0;
+    margin: 2px 0 4px;
   }
+
   .msg-row {
     display: flex;
     flex-direction: column;
     max-width: 92%;
+    animation: bubbleIn 0.22s ease-out;
   }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .msg-row.user {
     align-self: flex-end;
     align-items: flex-end;
   }
+
   .msg-row.bot {
     align-self: flex-start;
     align-items: flex-start;
-    max-width: 96%;
+    max-width: 97%;
   }
+
   .bubble {
     padding: 9px 12px;
-    border-radius: 14px;
+    border-radius: 15px;
     font-size: 12.5px;
-    line-height: 1.48;
+    line-height: 1.54;
     word-break: break-word;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   }
+
   .msg-row.user .bubble {
     background: var(--kakao-yellow);
-    color: #1f2937;
+    color: #1c1917;
     border-top-right-radius: 4px;
+    font-weight: 500;
   }
+
   .msg-row.bot .bubble {
     background: #ffffff;
     color: #111827;
     border-top-left-radius: 4px;
     width: 100%;
   }
+
   .msg-meta {
     font-size: 10px;
+    font-weight: 500;
     color: #475569;
     margin-top: 3px;
     padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
   }
+
   .saved-badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     font-size: 10px;
     font-weight: 700;
     color: #0369a1;
-    background: #e0f2fe;
+    background: rgba(224, 242, 254, 0.95);
+    border: 1px solid rgba(14, 165, 233, 0.28);
     padding: 1px 6px;
-    border-radius: 4px;
-    margin-left: 4px;
+    border-radius: 999px;
+  }
+
+  /* Loading Bubble inside Chat (Video-recording friendly) */
+  .loading-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .loading-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .loading-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 12.5px;
+  }
+  .typing-dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .typing-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #2563eb;
+    animation: dotBounce 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+    40% { transform: scale(1.1); opacity: 1; }
+  }
+  .loading-timer {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .loading-phase {
+    font-size: 11px;
+    color: #475569;
+  }
+  .loading-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .loading-bar::after {
+    content: "";
+    display: block;
+    width: 42%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    animation: shimmerSlide 1.3s infinite ease-in-out;
+  }
+  @keyframes shimmerSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
   }
 
   /* Markdown rendering inside bot bubble */
   .md-out h2 {
     font-size: 13px;
-    margin: 10px 0 5px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid #e2e8f0;
+    font-weight: 800;
+    margin: 12px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #e2e8f0;
     color: #0f172a;
+    letter-spacing: -0.25px;
   }
   .md-out h2:first-child { margin-top: 0; }
+  .md-out h3 {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin: 9px 0 4px;
+    color: #1e293b;
+  }
   .md-out p { margin: 4px 0; }
-  .md-out ul { margin: 4px 0; padding-left: 16px; }
+  .md-out ul, .md-out ol {
+    margin: 5px 0 6px;
+    padding-left: 17px;
+  }
+  .md-out li {
+    margin: 2.5px 0;
+  }
+  .md-out blockquote {
+    margin: 6px 0;
+    padding: 6px 10px;
+    border-left: 3px solid #3b82f6;
+    background: #f8fafc;
+    border-radius: 0 6px 6px 0;
+    color: #334155;
+    font-size: 12px;
+  }
+  .md-out code.inline-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .md-out .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 6px 0 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
   .md-out table {
     width: 100%;
     border-collapse: collapse;
-    margin: 6px 0;
     font-size: 11px;
+    background: #fff;
   }
   .md-out th, .md-out td {
-    border: 1px solid #e2e8f0;
-    padding: 4px 5px;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #f1f5f9;
+    padding: 5px 6px;
     text-align: left;
+    vertical-align: middle;
   }
+  .md-out th:last-child, .md-out td:last-child { border-right: none; }
+  .md-out tr:last-child td { border-bottom: none; }
   .md-out th {
     background: #f8fafc;
     font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
   }
+  .md-out tr:nth-child(even) td {
+    background: #fcfdff;
+  }
+
+  .md-out .code-card {
+    position: relative;
+    margin: 6px 0 8px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    background: #0f172a;
+  }
+  .md-out .code-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 9px;
+    background: #1e293b;
+    color: #cbd5e1;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .md-out .code-copy-btn {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .md-out .code-copy-btn:hover { background: rgba(56, 189, 248, 0.28); color: #fff; }
   .md-out pre {
+    margin: 0;
+    padding: 9px 10px;
     background: #0f172a;
     color: #e2e8f0;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
     overflow-x: auto;
     white-space: pre-wrap;
-    margin: 6px 0;
+    word-break: break-word;
   }
-  .md-out a {
-    display: inline-block;
+
+  .md-out details.ics-details {
+    margin: 6px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .md-out details.ics-details summary {
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .md-out details.ics-details summary:hover { background: #f1f5f9; }
+  .md-out details.ics-details pre {
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 9.8px;
+    border-top: 1px solid #1e293b;
+  }
+
+  .md-out a.md-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     background: #eff6ff;
     color: #1d4ed8;
     border: 1px solid #bfdbfe;
-    border-radius: 5px;
-    padding: 1px 6px;
+    border-radius: 6px;
+    padding: 1.5px 6px;
     font-weight: 700;
     text-decoration: none;
-    font-size: 11px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    transition: background 0.12s;
   }
-  .md-out a:hover { background: #dbeafe; }
+  .md-out a.md-link:hover { background: #dbeafe; }
+  .md-out a.md-link.kakao {
+    background: #fef9c3;
+    color: #713f12;
+    border-color: #fde047;
+  }
+  .md-out a.md-link.kakao:hover { background: #fef08a; }
+  .md-out a.md-link.gcal {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+  }
+  .md-out a.md-link.gcal:hover { background: #bbf7d0; }
+
+  .bubble-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 9px;
+  }
   .ics-dl-btn {
-    margin-top: 8px;
     width: 100%;
-    background: #0f172a;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 8px 10px;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 9px 11px;
     font-size: 12px;
     font-weight: 700;
+    font-family: var(--font-sans);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s, box-shadow 0.15s;
   }
-  .ics-dl-btn:hover { background: #1e293b; }
+  .ics-dl-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  }
 
   /* Quick action bar inside phone */
   .quick-bar {
-    background: #eef3f7;
+    background: #edf2f7;
     padding: 7px 10px;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    border-top: 1px solid rgba(15,23,42,0.08);
+    gap: 5px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
   }
   .quick-btn {
     white-space: nowrap;
     background: #fff;
     border: 1px solid #cbd5e1;
     border-radius: 999px;
-    padding: 5px 10px;
+    padding: 5px 9.5px;
     font-size: 11px;
     font-weight: 700;
+    font-family: var(--font-sans);
     color: #0f172a;
     cursor: pointer;
+    transition: background 0.12s, transform 0.12s, border-color 0.12s;
+  }
+  .quick-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
   }
   .quick-btn.primary {
     background: var(--kakao-yellow);
     border-color: #eab308;
     color: var(--kakao-brown);
   }
-  .quick-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .quick-btn.primary:hover:not(:disabled) {
+    background: #fde047;
+    border-color: #ca8a04;
+  }
+  .quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .composer {
     background: #ffffff;
-    padding: 8px 10px;
+    padding: 8px 10px 10px;
     display: flex;
     gap: 6px;
     align-items: center;
@@ -289,181 +676,336 @@
   }
   .composer input[type="text"] {
     flex: 1;
-    border: 1px solid #cbd5e1;
-    border-radius: 18px;
-    padding: 8px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 8px 13px;
     font-size: 12.5px;
+    font-family: var(--font-sans);
+    color: #0f172a;
     outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .composer input[type="text"]:focus { border-color: #0ea5e9; }
+  .composer input[type="text"]:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  }
   .btn-send {
     background: var(--kakao-yellow);
     color: var(--kakao-brown);
     border: none;
-    border-radius: 16px;
-    padding: 8px 14px;
+    border-radius: 18px;
+    padding: 8.5px 14px;
     font-size: 12.5px;
     font-weight: 800;
+    font-family: var(--font-sans);
     cursor: pointer;
     flex-shrink: 0;
+    transition: filter 0.12s, transform 0.12s;
   }
-  .btn-send:hover { filter: brightness(0.96); }
-  .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-send:hover:not(:disabled) { filter: brightness(0.96); transform: translateY(-1px); }
+  .btn-send:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Right: Verification & Scenario Control Panel */
+  /* =========================================================
+     RIGHT: Verification & Scenario Control Panel
+     ========================================================= */
   .side-panel {
     background: var(--panel-bg);
+    backdrop-filter: blur(18px);
     border: 1px solid var(--panel-border);
-    border-radius: 24px;
-    padding: 22px 24px;
+    border-radius: 26px;
+    padding: 20px 24px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    height: 820px;
+    height: var(--stage-height);
+    min-height: 620px;
     overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
   }
+
   .panel-top {
     display: flex;
     flex-direction: column;
     min-height: 0;
     flex: 1;
   }
+
   .panel-header-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
   }
+
   .kicker {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: rgba(34, 197, 94, 0.14);
-    border: 1px solid rgba(34, 197, 94, 0.4);
+    background: rgba(34, 197, 94, 0.13);
+    border: 1px solid rgba(34, 197, 94, 0.36);
     color: #86efac;
     font-size: 11.5px;
     font-weight: 700;
     padding: 4px 11px;
     border-radius: 999px;
   }
+  .kicker.warn {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+  }
+  .kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+  .kicker.warn .kicker-dot { background: #f59e0b; }
+
+  .team-badge {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+  }
   .side-panel h1 {
-    margin: 8px 0 4px;
-    font-size: 22px;
-    letter-spacing: -0.4px;
+    margin: 0;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
   .side-desc {
-    margin: 0 0 12px;
+    margin: 5px 0 11px;
     font-size: 12.5px;
-    color: var(--text-muted);
-    line-height: 1.45;
+    color: var(--text-soft);
+    line-height: 1.5;
   }
-  .endpoint-card {
-    background: #0f172a;
-    border: 1px solid #334155;
+  .side-desc code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #7dd3fc;
+    background: rgba(15, 23, 42, 0.7);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Live Endpoint Strip */
+  .endpoint-strip {
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
     border-radius: 12px;
-    padding: 10px 13px;
+    padding: 9px 13px;
     margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .endpoint-url-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
   .endpoint-label {
-    font-size: 11px;
-    color: #94a3b8;
-    margin-bottom: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
   }
   .endpoint-url {
-    font-family: Consolas, monospace;
-    font-size: 12.5px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
     color: #38bdf8;
     word-break: break-all;
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
+    gap: 5px;
   }
   .chip {
-    font-size: 11px;
-    background: #1e293b;
-    border: 1px solid #475569;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     color: #e2e8f0;
-    padding: 3px 8px;
+    padding: 2.5px 7.5px;
     border-radius: 6px;
+  }
+  .chip.highlight {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.32);
+    color: #7dd3fc;
   }
 
   .tab-bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-bottom: 10px;
   }
   .tab-btn {
-    flex: 1;
-    background: #0f172a;
-    border: 1px solid #334155;
-    color: #94a3b8;
-    border-radius: 10px;
-    padding: 8px 12px;
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
+    color: var(--text-muted);
+    border-radius: 11px;
+    padding: 8.5px 12px;
     font-size: 12.5px;
     font-weight: 700;
+    font-family: var(--font-sans);
     cursor: pointer;
     transition: all 0.15s;
   }
-  .tab-btn.active {
-    background: #1d4ed8;
-    border-color: #3b82f6;
-    color: #fff;
+  .tab-btn:hover:not(.active) {
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #e2e8f0;
   }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    border-color: rgba(96, 165, 250, 0.65);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+  }
+
   .tab-pane {
     display: none;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    padding-right: 2px;
   }
-  .tab-pane.active {
-    display: block;
-  }
+  .tab-pane.active { display: block; }
+
   .scenario-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 9px;
   }
   .scenario-btn {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 11px;
-    padding: 10px 12px;
+    position: relative;
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 11px 13px;
     text-align: left;
     color: #f8fafc;
+    font-family: var(--font-sans);
     cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
   }
-  .scenario-btn:hover {
+  .scenario-btn:hover:not(:disabled) {
+    border-color: var(--panel-border-strong);
+    background: #132038;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+  .scenario-btn.is-running {
     border-color: #38bdf8;
-    background: #162238;
+    background: rgba(14, 165, 233, 0.14);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  .scenario-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .scenario-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
   }
   .scenario-btn .s-tag {
     font-size: 10.5px;
     font-weight: 700;
     color: #38bdf8;
-    margin-bottom: 3px;
+  }
+  .s-mode-pill {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.26);
+  }
+  .s-mode-pill.local {
+    background: rgba(254, 229, 0, 0.14);
+    color: #fde047;
+    border-color: rgba(254, 229, 0, 0.3);
+  }
+  .s-mode-pill.safe {
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.3);
   }
   .scenario-btn .s-title {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
+    letter-spacing: -0.2px;
   }
   .scenario-btn .s-sub {
     font-size: 11px;
-    color: #94a3b8;
-    line-height: 1.35;
+    color: var(--text-muted);
+    line-height: 1.4;
   }
+
+  /* Drawer Tab */
   .drawer-list {
     display: flex;
     flex-direction: column;
     gap: 7px;
   }
+  .drawer-empty {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 22px 16px;
+    text-align: center;
+    background: var(--panel-surface);
+    border: 1px dashed rgba(148, 163, 184, 0.28);
+    border-radius: 12px;
+    line-height: 1.6;
+  }
+  .drawer-load-btn {
+    margin-top: 10px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--font-sans);
+    cursor: pointer;
+  }
+  .drawer-load-btn:hover { background: rgba(56, 189, 248, 0.25); color: #fff; }
+  .drawer-file-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #38bdf8;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
   .drawer-item {
-    background: #0f172a;
-    border: 1px solid #334155;
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
     border-radius: 10px;
     padding: 9px 11px;
     display: flex;
@@ -472,7 +1014,13 @@
     gap: 10px;
     font-size: 12px;
     color: #e2e8f0;
-    line-height: 1.4;
+    line-height: 1.45;
+  }
+  .drawer-item-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: var(--font-mono);
   }
   .drawer-del {
     background: transparent;
@@ -481,102 +1029,213 @@
     cursor: pointer;
     font-size: 12px;
     padding: 2px 5px;
+    border-radius: 5px;
   }
-  .drawer-del:hover { color: #f87171; }
+  .drawer-del:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
   .drawer-preview {
-    background: #0f172a;
-    border: 1px solid #334155;
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
     border-radius: 10px;
     padding: 10px 12px;
-    font-family: Consolas, monospace;
-    font-size: 11px;
+    font-family: var(--font-mono);
+    font-size: 10.8px;
     color: #cbd5e1;
     white-space: pre-wrap;
-    max-height: 220px;
+    max-height: 175px;
     overflow-y: auto;
-    line-height: 1.45;
+    line-height: 1.48;
   }
 
+  /* Metrics & Action Bar */
   .metrics-box {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 12px 13px;
-    margin-top: 10px;
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 11px;
   }
+  .metrics-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .http-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    flex-shrink: 0;
+  }
+  .http-badge.ok {
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.35);
+  }
+  .http-badge.running {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+  .http-badge.err {
+    background: rgba(248, 113, 113, 0.16);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.4);
+  }
+
   .metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 9px;
   }
   .metric {
-    background: #1e293b;
-    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 9px;
     padding: 8px 10px;
   }
   .metric .m-label {
     font-size: 10.5px;
-    color: #94a3b8;
+    color: var(--text-muted);
+    font-weight: 600;
   }
   .metric .m-val {
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 800;
     color: #f8fafc;
     margin-top: 2px;
+    font-variant-numeric: tabular-nums;
   }
+
   .action-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 9px;
   }
+  .action-bar:empty { display: none; }
   .action-pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #1e3a5f;
-    border: 1px solid #38bdf8;
+    background: rgba(30, 58, 95, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.45);
     color: #e0f2fe;
     border-radius: 7px;
-    padding: 4px 9px;
+    padding: 4.5px 9px;
     font-size: 11px;
     font-weight: 700;
+    font-family: var(--font-sans);
     text-decoration: none;
     cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .action-pill:hover { transform: translateY(-1px); background: rgba(30, 64, 115, 0.95); }
+  .action-pill.kakao {
+    background: rgba(254, 229, 0, 0.14);
+    border-color: rgba(254, 229, 0, 0.45);
+    color: #fef08a;
   }
   .action-pill.ics {
-    background: #14532d;
-    border-color: #22c55e;
+    background: rgba(20, 83, 45, 0.9);
+    border-color: rgba(34, 197, 94, 0.55);
     color: #dcfce7;
   }
+  .action-pill.copy {
+    background: rgba(51, 65, 85, 0.85);
+    border-color: rgba(148, 163, 184, 0.4);
+    color: #f1f5f9;
+  }
+
   .footer-note {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     padding-top: 10px;
     margin-top: 10px;
-    border-top: 1px solid #334155;
-    font-size: 11.5px;
-    color: #94a3b8;
+    border-top: 1px solid var(--panel-border);
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .footer-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
   }
   .file-label {
-    background: #334155;
+    background: #273549;
+    border: 1px solid rgba(148, 163, 184, 0.25);
     color: #f8fafc;
     padding: 6px 12px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.15s;
   }
+  .file-label:hover { background: #334155; }
   .reset-btn {
     background: transparent;
     color: #fca5a5;
-    border: 1px solid #7f1d1d;
+    border: 1px solid rgba(248, 113, 113, 0.38);
     padding: 6px 10px;
     border-radius: 8px;
     font-size: 11.5px;
+    font-weight: 600;
+    font-family: var(--font-sans);
     cursor: pointer;
+    transition: background 0.15s;
+  }
+  .reset-btn:hover { background: rgba(248, 113, 113, 0.12); }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #f8fafc;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive fallback for narrower windows */
+  @media (max-width: 980px) {
+    body { align-items: flex-start; padding: 14px; }
+    .stage {
+      grid-template-columns: 1fr;
+      max-width: 540px;
+    }
+    .phone-shell { height: 740px; }
+    .side-panel { height: auto; min-height: 0; }
   }
 </style>
 </head>
@@ -587,7 +1246,11 @@
       <div class="phone-screen">
         <div class="status-bar">
           <span id="clockText">15:30</span>
-          <span>5G · 100%</span>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <span class="status-right">
+            <span>5G</span>
+            <span class="battery-pill">100%</span>
+          </span>
         </div>
         <div class="chat-header">
           <div class="chat-title-wrap">
@@ -597,11 +1260,11 @@
               <div class="chat-sub"><span class="live-dot"></span>운영 엔드포인트 실시간 연동</div>
             </div>
           </div>
-          <div class="drawer-pill" id="memoCounter">보관 0건</div>
+          <button class="drawer-pill" id="memoCounter" onclick="switchTab('drawer')" title="서랍 보관함 열기">보관 0건</button>
         </div>
 
         <div class="chat-body" id="chatBody">
-          <div class="date-chip">오늘 · 나와의 채팅 서랍</div>
+          <div class="date-chip" id="todayDateChip">오늘 · 나와의 채팅 서랍</div>
           <div class="msg-row bot">
             <div class="bubble">
               평소처럼 맛집·팝업·링크 메모를 보내 두면 <strong>자동으로 서랍에 보관</strong>됩니다.<br />
@@ -615,7 +1278,7 @@
           <button class="quick-btn primary" id="btnOrganize" onclick="runOrganize()">📋 서랍 전체 정리</button>
           <button class="quick-btn" id="btnUrgent" onclick="runQuestion('이번 주 마감 뭐야?')">⏰ 이번 주 마감</button>
           <button class="quick-btn" id="btnPlaces" onclick="runQuestion('최근에 가고 싶었던 곳은?')">📍 최근 가고 싶었던 곳</button>
-          <button class="quick-btn" id="btnSample" onclick="runRawPrompt('샘플로 해보기', '시연 1 · 내장 40건 샘플 1턴 전체 정리')">🧪 샘플로 해보기</button>
+          <button class="quick-btn" id="btnSample" onclick="runRawPrompt('샘플로 해보기', '시연 1 · 내장 40건 샘플 1턴 전체 정리', 's1')">🧪 샘플로 해보기</button>
         </div>
 
         <div class="composer">
@@ -629,13 +1292,27 @@
     <div class="side-panel">
       <div class="panel-top">
         <div class="panel-header-row">
-          <div class="kicker">● 운영 엔드포인트 실시간 호출</div>
-          <span style="font-size:11.5px; color:#94a3b8;">2026 Be My Agent · 팀 <strong style="color:#e2e8f0;">Lets Glow</strong></span>
+          <div class="kicker" id="proxyKicker"><span class="kicker-dot"></span>운영 엔드포인트 실시간 호출</div>
+          <span class="team-badge">2026 Be My Agent · 팀 <strong style="color:#f8fafc;">Lets Glow</strong></span>
         </div>
-        <h1>나챗방 서랍 비서</h1>
+        <div class="title-row">
+          <h1>나챗방 서랍 비서</h1>
+        </div>
         <p class="side-desc">
-          메모·링크를 보내 두면 자동 보관되고, 질문 시 Be My Agent 운영 엔드포인트를 호출해 일정·카카오맵·<code>.ics</code>로 꺼내 드립니다.
+          메모·링크를 보내 두면 AI 호출 없이 자동 보관되고, 질문 시 Be My Agent 운영 엔드포인트가 일정·카카오맵·<code>.ics</code>로 꺼내 드립니다.
         </p>
+
+        <div class="endpoint-strip">
+          <div class="endpoint-url-wrap">
+            <span class="endpoint-label">Production Endpoint</span>
+            <span class="endpoint-url" id="endpointUrlText">https://nachaetbang-drawer-110edc.agent.be-myagent.ai/agent/v1/run</span>
+          </div>
+          <div class="chips">
+            <span class="chip highlight">Release 1.0.0</span>
+            <span class="chip">MCP 1.0.6</span>
+            <span class="chip">1턴 완결</span>
+          </div>
+        </div>
 
         <div class="tab-bar">
           <button class="tab-btn active" id="tabBtnScenarios" onclick="switchTab('scenarios')">🎬 시연 시나리오 (6종)</button>
@@ -644,33 +1321,51 @@
 
         <div class="tab-pane active" id="paneScenarios">
           <div class="scenario-grid">
-            <button class="scenario-btn" onclick="runRawPrompt('샘플로 해보기', '시연 1 · 심사용 40건 1턴 전체 정리')">
-              <div class="s-tag">시연 1 · 1턴 전체 정리</div>
+            <button class="scenario-btn" data-scenario="s1" onclick="runRawPrompt('샘플로 해보기', '시연 1 · 심사용 40건 1턴 전체 정리', 's1')">
+              <div class="scenario-head">
+                <span class="s-tag">시연 1 · 전체 정리</span>
+                <span class="s-mode-pill">Mode 1</span>
+              </div>
               <div class="s-title">샘플로 해보기 (40건)</div>
               <div class="s-sub">점검표·마감·카카오맵·확인 필요 7건·.ics 6개</div>
             </button>
-            <button class="scenario-btn" onclick="runSampleQuestion('이번 주 마감 뭐야?', '시연 2 · 7일 이내 마감·캘린더')">
-              <div class="s-tag">시연 2 · 마감 집중 질의</div>
+            <button class="scenario-btn" data-scenario="s2" onclick="runSampleQuestion('이번 주 마감 뭐야?', '시연 2 · 7일 이내 마감·캘린더', 's2')">
+              <div class="scenario-head">
+                <span class="s-tag">시연 2 · 마감 질의</span>
+                <span class="s-mode-pill">Mode 2</span>
+              </div>
               <div class="s-title">이번 주 마감 뭐야?</div>
               <div class="s-sub">40건 중 D-4·D-6 마감 2건 + 구글 캘린더 링크</div>
             </button>
-            <button class="scenario-btn" onclick="runSampleQuestion('최근에 가고 싶었던 곳은?', '시연 3 · 최근 장소·카카오맵 연결')">
-              <div class="s-tag">시연 3 · 장소 + 카카오맵</div>
+            <button class="scenario-btn" data-scenario="s3" onclick="runSampleQuestion('최근에 가고 싶었던 곳은?', '시연 3 · 최근 장소·카카오맵 연결', 's3')">
+              <div class="scenario-head">
+                <span class="s-tag">시연 3 · 장소 + 지도</span>
+                <span class="s-mode-pill">Mode 2</span>
+              </div>
               <div class="s-title">최근에 가고 싶었던 곳은?</div>
               <div class="s-sub">최근 저장 장소 5곳 + 실제 카카오맵 매장 링크</div>
             </button>
-            <button class="scenario-btn" onclick="runSampleQuestion('성수 근처만 알려줘', '시연 4 · 지역 필터링')">
-              <div class="s-tag">시연 4 · 지역 필터링</div>
+            <button class="scenario-btn" data-scenario="s4" onclick="runSampleQuestion('성수 근처만 알려줘', '시연 4 · 지역 필터링', 's4')">
+              <div class="scenario-head">
+                <span class="s-tag">시연 4 · 지역 필터</span>
+                <span class="s-mode-pill">Mode 2</span>
+              </div>
               <div class="s-title">성수 근처만 알려줘</div>
               <div class="s-sub">타 지역 제외, 성수 장소 4곳·일정 4건만 추출</div>
             </button>
-            <button class="scenario-btn" onclick="addLiveDemoMemos()">
-              <div class="s-tag">시연 5 · AI 미호출 즉시 보관</div>
+            <button class="scenario-btn" data-scenario="s5" onclick="addLiveDemoMemos()">
+              <div class="scenario-head">
+                <span class="s-tag">시연 5 · 즉시 보관</span>
+                <span class="s-mode-pill local">AI 미호출</span>
+              </div>
               <div class="s-title">새 메모 3건 서랍에 넣기</div>
               <div class="s-sub">분석 없이 보관함에 축적 → 원할 때 정리 요청</div>
             </button>
-            <button class="scenario-btn" onclick="runQA03()">
-              <div class="s-tag">시연 6 · 환각 방지 안전 검증</div>
+            <button class="scenario-btn" data-scenario="s6" onclick="runQA03()">
+              <div class="scenario-head">
+                <span class="s-tag">시연 6 · 안전 검증</span>
+                <span class="s-mode-pill safe">환각 방지</span>
+              </div>
               <div class="s-title">접근 불가 가짜 링크 3줄</div>
               <div class="s-sub">내용을 지어내지 않고 확인 필요 3건으로 분리</div>
             </button>
@@ -679,16 +1374,20 @@
 
         <div class="tab-pane" id="paneDrawer">
           <div id="drawerListWrap" class="drawer-list">
-            <div style="font-size:12px; color:#94a3b8; padding:18px; text-align:center; background:#0f172a; border:1px dashed #334155; border-radius:10px;">
-              보관된 메모가 없습니다.<br />왼쪽 채팅창에 메모·링크를 보내거나 아래에서 <strong>카톡 .txt</strong>를 첨부해 보세요.
+            <div class="drawer-empty">
+              보관된 메모가 없습니다.<br />
+              왼쪽 채팅창에 메모·링크를 보내거나 아래에서 <strong>카톡 .txt</strong>를 첨부해 보세요.
+              <div>
+                <button class="drawer-load-btn" onclick="loadSampleIntoDrawer()">📂 심사용 40건 샘플 불러오기</button>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="metrics-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:12px; font-weight:700; color:#e2e8f0;" id="statusTitle">대기 중 (시나리오를 누르거나 채팅창에 입력하세요)</span>
-            <span style="font-size:11px; color:#38bdf8;" id="httpBadge">READY</span>
+          <div class="metrics-head">
+            <span class="status-title" id="statusTitle">대기 중 · 시나리오를 누르거나 채팅창에 입력하세요</span>
+            <span class="http-badge" id="httpBadge">READY</span>
           </div>
           <div class="metrics-grid">
             <div class="metric">
@@ -713,10 +1412,10 @@
       </div>
 
       <div class="footer-note">
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div class="footer-actions">
           <label class="file-label">
             📎 카톡 .txt 첨부
-            <input type="file" accept=".txt,.csv" style="display:none;" onchange="handleFileUpload(event)" />
+            <input type="file" id="fileInput" accept=".txt,.csv" style="display:none;" onchange="handleFileUpload(event)" />
           </label>
           <button class="reset-btn" onclick="resetDrawer()">대화·서랍 초기화</button>
         </div>
@@ -725,18 +1424,76 @@
     </div>
   </div>
 
+  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
 <script>
+  const KO_DAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+
   let storedRawExport = "";
   let storedFileName = "";
   let storedMemos = [];
   let isBusy = false;
   let timerId = null;
+  let toastTimerId = null;
+
   // 같은 작업 공간을 재사용해 API 키당 동시 세션 2개(6분 유지) 제한에 걸리지 않도록 고정
   const DEMO_SESSION_ID = sessionStorage.getItem("nachaetbang_session_id") || (() => {
     const id = "demo-" + Math.random().toString(36).slice(2, 10);
     sessionStorage.setItem("nachaetbang_session_id", id);
     return id;
   })();
+
+  function formatKoTime(dateObj = new Date()) {
+    const h24 = dateObj.getHours();
+    const mm = String(dateObj.getMinutes()).padStart(2, "0");
+    const period = h24 < 12 ? "오전" : "오후";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${period} ${h12}:${mm}`;
+  }
+
+  function formatLocalIsoDate(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    if (!box) return;
+    box.textContent = msg;
+    box.classList.add("show");
+    clearTimeout(toastTimerId);
+    toastTimerId = setTimeout(() => box.classList.remove("show"), 2400);
+  }
+
+  async function copyToClipboard(text, successMsg = "클립보드에 복사했습니다.") {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(successMsg);
+    }
+  }
+
+  function downloadIcsFile(icsRaw) {
+    const blob = new Blob([icsRaw], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nachaetbang_schedule.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("📅 nachaetbang_schedule.ics 파일을 저장했습니다.");
+  }
 
   function switchTab(name) {
     document.getElementById("tabBtnScenarios").classList.toggle("active", name === "scenarios");
@@ -750,28 +1507,94 @@
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
     document.getElementById("clockText").textContent = `${hh}:${mm}`;
+    const chip = document.getElementById("todayDateChip");
+    if (chip) {
+      chip.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${KO_DAYS[now.getDay()]} · 나와의 채팅 서랍`;
+    }
   }
   updateClock();
   setInterval(updateClock, 15000);
+
+  async function checkProxyHealth() {
+    const kicker = document.getElementById("proxyKicker");
+    const urlEl = document.getElementById("endpointUrlText");
+    try {
+      const res = await fetch("/api/health");
+      if (!res.ok) throw new Error("not ok");
+      const data = await res.json();
+      if (data.endpoint && urlEl) urlEl.textContent = data.endpoint;
+      if (kicker) {
+        if (data.has_api_key === false) {
+          kicker.classList.add("warn");
+          kicker.innerHTML = `<span class="kicker-dot"></span>환경변수 AGENTBUILDER_API_KEY 설정 필요`;
+        } else {
+          kicker.classList.remove("warn");
+          kicker.innerHTML = `<span class="kicker-dot"></span>운영 엔드포인트 실시간 연동 준비 완료`;
+        }
+      }
+    } catch {
+      if (kicker) {
+        kicker.classList.add("warn");
+        kicker.innerHTML = `<span class="kicker-dot"></span>API 프록시 미연결 (Vercel 배포 또는 start_demo.ps1 필요)`;
+      }
+    }
+  }
+  checkProxyHealth();
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function renderDrawerList() {
     const wrap = document.getElementById("drawerListWrap");
     if (!wrap) return;
     if (!storedRawExport && storedMemos.length === 0) {
-      wrap.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:18px; text-align:center; background:#0f172a; border:1px dashed #334155; border-radius:10px;">보관된 메모가 없습니다.<br />왼쪽 채팅창에 메모·링크를 보내거나 아래에서 <strong>카톡 .txt</strong>를 첨부해 보세요.</div>`;
+      wrap.innerHTML = `
+        <div class="drawer-empty">
+          보관된 메모가 없습니다.<br />
+          왼쪽 채팅창에 메모·링크를 보내거나 아래에서 <strong>카톡 .txt</strong>를 첨부해 보세요.
+          <div>
+            <button class="drawer-load-btn" onclick="loadSampleIntoDrawer()">📂 심사용 40건 샘플 불러오기</button>
+          </div>
+        </div>
+      `;
       return;
     }
     let html = "";
     if (storedRawExport) {
       const lineCount = storedRawExport.split(/\r?\n/).filter(l => l.trim()).length;
       const preview = escapeHtml(storedRawExport.split(/\r?\n/).slice(0, 14).join("\n"));
-      html += `<div style="font-size:11.5px; color:#38bdf8; font-weight:700; margin-bottom:2px;">📎 첨부 파일: ${escapeHtml(storedFileName || "sample_nachaetbang.txt")} (${lineCount}줄)</div>`;
-      html += `<div class="drawer-preview">${preview}${lineCount > 14 ? "\n..." : ""}</div>`;
+      html += `
+        <div class="drawer-file-head">
+          <span>📎 첨부 파일: ${escapeHtml(storedFileName || "sample_nachaetbang.txt")} (${lineCount}줄)</span>
+          <button class="drawer-del" onclick="removeAttachedFile()" title="첨부 파일 제거">✕</button>
+        </div>
+        <div class="drawer-preview">${preview}${lineCount > 14 ? "\n..." : ""}</div>
+      `;
     }
     storedMemos.forEach((m, idx) => {
-      html += `<div class="drawer-item"><div><span style="color:#38bdf8; font-size:10.5px; font-weight:700; margin-right:6px;">#${idx + 1}</span>${escapeHtml(m.text)}</div><button class="drawer-del" onclick="deleteMemo(${idx})" title="삭제">✕</button></div>`;
+      html += `
+        <div class="drawer-item">
+          <div>
+            <div><span style="color:#38bdf8; font-size:10.5px; font-weight:700; margin-right:6px;">#${idx + 1}</span>${escapeHtml(m.text)}</div>
+            <div class="drawer-item-meta">${escapeHtml(m.saved_on)} · ${escapeHtml(m.saved_time || "")}</div>
+          </div>
+          <button class="drawer-del" onclick="deleteMemo(${idx})" title="삭제">✕</button>
+        </div>
+      `;
     });
     wrap.innerHTML = html;
+  }
+
+  function removeAttachedFile() {
+    storedRawExport = "";
+    storedFileName = "";
+    updateCounters();
+    showToast("첨부 파일을 서랍에서 제거했습니다.");
   }
 
   function deleteMemo(idx) {
@@ -781,9 +1604,11 @@
 
   function updateCounters() {
     const fileLines = storedRawExport ? storedRawExport.split(/\r?\n/).filter(l => l.trim()).length : 0;
-    const totalBadge = storedRawExport ? (storedMemos.length > 0 ? `.txt+${storedMemos.length}` : "파일") : String(storedMemos.length);
+    const totalBadge = storedRawExport
+      ? (storedMemos.length > 0 ? `.txt+${storedMemos.length}` : (storedFileName === "sample_nachaetbang.txt" ? "40" : "파일"))
+      : String(storedMemos.length);
     document.getElementById("memoCounter").textContent = storedRawExport
-      ? `보관 ${storedFileName ? "파일" : "40건"}${storedMemos.length ? ` +${storedMemos.length}` : ""}`
+      ? `보관 ${storedFileName === "sample_nachaetbang.txt" ? "40건" : "파일"}${storedMemos.length ? ` +${storedMemos.length}` : ""}`
       : `보관 ${storedMemos.length}건`;
     document.getElementById("mMemos").textContent = storedRawExport
       ? (storedFileName === "sample_nachaetbang.txt" ? `40건${storedMemos.length ? `+${storedMemos.length}` : ""}` : `${fileLines}줄`)
@@ -793,70 +1618,183 @@
     renderDrawerList();
   }
 
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+  function extractIcsRaw(md) {
+    const fenced = md.match(/```ics\s*([\s\S]*?)```/i);
+    if (fenced) return fenced[1].trim();
+    const rawVcal = md.match(/BEGIN:VCALENDAR[\s\S]*?END:VCALENDAR/);
+    return rawVcal ? rawVcal[0].trim() : "";
+  }
+
+  function extractSummaryRaw(md) {
+    const section = md.match(/##\s*📌[^\n]*\n+```[^\n]*\n([\s\S]*?)```/);
+    if (section) return section[1].trim();
+    const fallback = md.match(/```(?:\w*)\n(\[서랍 비서[\s\S]*?)```/);
+    return fallback ? fallback[1].trim() : "";
+  }
+
+  function formatInlineMarkdown(escapedLine) {
+    let s = escapedLine;
+    // Inline code
+    s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    // Bold
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // Links with domain-aware chip styling
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, label, url) => {
+      let cls = "md-link";
+      let prefix = "";
+      if (/(?:place\.)?map\.kakao\.com/i.test(url)) {
+        cls += " kakao";
+        prefix = "📍 ";
+      } else if (/calendar\.google\.com/i.test(url)) {
+        cls += " gcal";
+        prefix = "📅 ";
+      }
+      return `<a class="${cls}" href="${url}" target="_blank" rel="noopener">${prefix}${label} ↗</a>`;
+    });
+    return s;
   }
 
   function renderMarkdown(md) {
-    const icsMatch = md.match(/```ics\s*([\s\S]*?)```/i);
-    const icsRaw = icsMatch ? icsMatch[1].trim() : "";
+    const icsRaw = extractIcsRaw(md);
+    const summaryRaw = extractSummaryRaw(md);
 
-    let html = escapeHtml(md);
-    // Code blocks
-    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre>${code.trim()}</pre>`);
-    // Headings
-    html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
-    // Bold
-    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    // Links
-    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>');
+    // 1. Tokenize fenced code blocks BEFORE line splitting so <pre> newlines are never corrupted
+    const codeTokens = [];
+    const tokenized = String(md).replace(/```(\w*)\r?\n([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeTokens.length;
+      codeTokens.push({ lang: (lang || "").toLowerCase(), code: code.trim() });
+      return `\n@@CODEBLOCK_${idx}@@\n`;
+    });
 
-    // Simple markdown tables
-    const lines = html.split("\n");
-    const out = [];
+    const lines = tokenized.split(/\r?\n/);
+    const blocks = [];
     let inTable = false;
-    let isHeader = true;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (line.startsWith("|") && line.endsWith("|")) {
-        if (/^\|[\s-:|]+\|$/.test(line)) continue;
-        const cells = line.slice(1, -1).split("|").map(c => c.trim());
-        if (!inTable) {
-          out.push("<table>");
-          inTable = true;
-          isHeader = true;
-        }
-        const tag = isHeader ? "th" : "td";
-        out.push("<tr>" + cells.map(c => `<${tag}>${c}</${tag}>`).join("") + "</tr>");
-        isHeader = false;
-      } else {
-        if (inTable) {
-          out.push("</table>");
-          inTable = false;
-        }
-        out.push(line);
-      }
-    }
-    if (inTable) out.push("</table>");
-    html = out.join("\n").replace(/\n/g, "<br>");
-    html = html.replace(/<br>(<\/?(?:table|tr|th|td|h2|pre)[^>]*>)/g, "$1");
-    html = html.replace(/(<\/?(?:table|tr|th|td|h2|pre)[^>]*>)<br>/g, "$1");
+    let isTableHeader = true;
+    let listType = ""; // "ul" | "ol" | ""
 
-    return { html, icsRaw };
+    const closeLists = () => {
+      if (listType) {
+        blocks.push(`</${listType}>`);
+        listType = "";
+      }
+    };
+    const closeTable = () => {
+      if (inTable) {
+        blocks.push("</table></div>");
+        inTable = false;
+        isTableHeader = true;
+      }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const rawLine = lines[i];
+      const trimmed = rawLine.trim();
+
+      if (!trimmed) {
+        closeTable();
+        closeLists();
+        continue;
+      }
+
+      const tokenMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+      if (tokenMatch) {
+        closeTable();
+        closeLists();
+        const { lang, code } = codeTokens[Number(tokenMatch[1])];
+        const safeCode = escapeHtml(code);
+        if (lang === "ics" || /BEGIN:VCALENDAR/.test(code)) {
+          const evCount = (code.match(/BEGIN:VEVENT/g) || []).length;
+          blocks.push(
+            `<details class="ics-details"><summary>📄 원본 .ics 코드 보기 (${evCount}개 일정)</summary><pre>${safeCode}</pre></details>`
+          );
+        } else {
+          const headLabel = code.startsWith("[서랍 비서") ? "📌 나챗방 복붙용 요약" : (lang ? lang.toUpperCase() : "TEXT");
+          blocks.push(
+            `<div class="code-card"><div class="code-card-head"><span>${headLabel}</span><button type="button" class="code-copy-btn" data-copy-idx="${tokenMatch[1]}">📋 복사</button></div><pre>${safeCode}</pre></div>`
+          );
+        }
+        continue;
+      }
+
+      // Markdown table row
+      if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+        closeLists();
+        if (/^\|[\s-:|]+\|$/.test(trimmed)) continue;
+        const cells = trimmed.slice(1, -1).split("|").map(c => formatInlineMarkdown(escapeHtml(c.trim())));
+        if (!inTable) {
+          blocks.push('<div class="table-wrap"><table>');
+          inTable = true;
+          isTableHeader = true;
+        }
+        const tag = isTableHeader ? "th" : "td";
+        blocks.push("<tr>" + cells.map(c => `<${tag}>${c}</${tag}>`).join("") + "</tr>");
+        isTableHeader = false;
+        continue;
+      } else {
+        closeTable();
+      }
+
+      // Headings
+      if (trimmed.startsWith("### ")) {
+        closeLists();
+        blocks.push(`<h3>${formatInlineMarkdown(escapeHtml(trimmed.slice(4)))}</h3>`);
+        continue;
+      }
+      if (trimmed.startsWith("## ")) {
+        closeLists();
+        blocks.push(`<h2>${formatInlineMarkdown(escapeHtml(trimmed.slice(3)))}</h2>`);
+        continue;
+      }
+
+      // Blockquote
+      if (trimmed.startsWith("> ")) {
+        closeLists();
+        blocks.push(`<blockquote>${formatInlineMarkdown(escapeHtml(trimmed.slice(2)))}</blockquote>`);
+        continue;
+      }
+
+      // Unordered list
+      const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+      if (ulMatch) {
+        if (listType !== "ul") {
+          closeLists();
+          blocks.push("<ul>");
+          listType = "ul";
+        }
+        blocks.push(`<li>${formatInlineMarkdown(escapeHtml(ulMatch[1]))}</li>`);
+        continue;
+      }
+
+      // Ordered list
+      const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+      if (olMatch) {
+        if (listType !== "ol") {
+          closeLists();
+          blocks.push("<ol>");
+          listType = "ol";
+        }
+        blocks.push(`<li>${formatInlineMarkdown(escapeHtml(olMatch[1]))}</li>`);
+        continue;
+      }
+
+      closeLists();
+      blocks.push(`<p>${formatInlineMarkdown(escapeHtml(trimmed))}</p>`);
+    }
+
+    closeTable();
+    closeLists();
+
+    return { html: blocks.join(""), icsRaw, summaryRaw, codeTokens };
   }
 
   function appendUserBubble(text, savedBadge = false) {
     const body = document.getElementById("chatBody");
     const row = document.createElement("div");
     row.className = "msg-row user";
-    const now = new Date();
-    const t = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const t = formatKoTime();
     row.innerHTML = `
       <div class="bubble">${escapeHtml(text).replace(/\n/g, "<br>")}</div>
-      <div class="msg-meta">${t}${savedBadge ? '<span class="saved-badge">서랍 보관됨</span>' : ''}</div>
+      <div class="msg-meta">${t}${savedBadge ? '<span class="saved-badge">✓ 서랍 보관됨</span>' : ''}</div>
     `;
     body.appendChild(row);
     body.scrollTop = body.scrollHeight;
@@ -866,25 +1804,29 @@
     const body = document.getElementById("chatBody");
     const row = document.createElement("div");
     row.className = "msg-row bot";
-    const { html, icsRaw } = renderMarkdown(mdText);
+    const { html, icsRaw, summaryRaw, codeTokens } = renderMarkdown(mdText);
     const bubble = document.createElement("div");
     bubble.className = "bubble md-out";
     bubble.innerHTML = html;
 
+    // Bind inline copy buttons for code cards
+    bubble.querySelectorAll(".code-copy-btn").forEach((btn) => {
+      const idx = Number(btn.getAttribute("data-copy-idx"));
+      const item = codeTokens[idx];
+      if (!item) return;
+      btn.onclick = () => copyToClipboard(item.code, "📋 나챗방 복붙용 요약을 복사했습니다.");
+    });
+
     if (icsRaw) {
+      const evCount = (icsRaw.match(/BEGIN:VEVENT/g) || []).length;
+      const actions = document.createElement("div");
+      actions.className = "bubble-actions";
       const btn = document.createElement("button");
       btn.className = "ics-dl-btn";
-      btn.textContent = "📅 캘린더 파일(.ics) 바로 다운로드";
-      btn.onclick = () => {
-        const blob = new Blob([icsRaw], { type: "text/calendar;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "nachaetbang_schedule.ics";
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-      bubble.appendChild(btn);
+      btn.textContent = `📅 캘린더 파일(.ics) 다운로드 (${evCount}개 일정 · 전날 09:00 알림)`;
+      btn.onclick = () => downloadIcsFile(icsRaw);
+      actions.appendChild(btn);
+      bubble.appendChild(actions);
     }
 
     const meta = document.createElement("div");
@@ -894,7 +1836,7 @@
     row.appendChild(meta);
     body.appendChild(row);
     body.scrollTop = body.scrollHeight;
-    return row;
+    return { row, icsRaw, summaryRaw };
   }
 
   function isQuestionIntent(text) {
@@ -936,7 +1878,7 @@
     if (isQuestionIntent(text)) {
       input.value = "";
       if (/^샘플로\s*해보기$/i.test(text)) {
-        runRawPrompt("샘플로 해보기", "내장 40건 샘플 1턴 전체 정리");
+        runRawPrompt("샘플로 해보기", "내장 40건 샘플 1턴 전체 정리", "s1");
       } else {
         runQuestion(text);
       }
@@ -949,12 +1891,17 @@
     const input = document.getElementById("msgInput");
     const text = input.value.trim();
     if (!text) return;
-    const today = new Date().toISOString().slice(0, 10);
-    storedMemos.push({ saved_on: today, text });
+    const now = new Date();
+    storedMemos.push({
+      saved_on: formatLocalIsoDate(now),
+      saved_time: formatKoTime(now),
+      text
+    });
     input.value = "";
     appendUserBubble(text, true);
     updateCounters();
     document.getElementById("statusTitle").textContent = `메모 보관 완료 (추가 메모 ${storedMemos.length}건 · 요청 시 분석)`;
+    setHttpBadge("SAVED", "ok");
   }
 
   function buildExportFromMemos() {
@@ -962,43 +1909,88 @@
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
-    const extraLines = storedMemos.map((item) => `[나] [오후 3:30] ${item.text}`);
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mi = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    const weekday = KO_DAYS[now.getDay()];
+
+    const extraLines = storedMemos.map((item) => `[나] [${item.saved_time || formatKoTime(now)}] ${item.text}`);
+    const dateBanner = `--------------- ${y}년 ${Number(m)}월 ${Number(d)}일 ${weekday} ---------------`;
+
     if (storedRawExport) {
       if (extraLines.length === 0) return storedRawExport;
-      return storedRawExport.trimEnd() + `\n--------------- ${y}년 ${Number(m)}월 ${Number(d)}일 금요일 ---------------\n` + extraLines.join("\n");
+      return storedRawExport.trimEnd() + `\n${dateBanner}\n` + extraLines.join("\n");
     }
     const lines = [
       "나와의 채팅 님과 카카오톡 대화",
-      `저장한 날짜 : ${y}-${m}-${d} 15:30:00`,
+      `저장한 날짜 : ${y}-${m}-${d} ${hh}:${mi}:${ss}`,
       "",
-      `--------------- ${y}년 ${Number(m)}월 ${Number(d)}일 금요일 ---------------`,
+      dateBanner,
       ...extraLines
     ];
     return lines.join("\n");
   }
 
-  async function callAgent(inputValue, userDisplayText, statusLabel) {
+  function setHttpBadge(label, state = "") {
+    const badge = document.getElementById("httpBadge");
+    if (!badge) return;
+    badge.textContent = label;
+    badge.className = "http-badge" + (state ? ` ${state}` : "");
+  }
+
+  function setActiveScenario(scenarioKey = "") {
+    document.querySelectorAll(".scenario-btn").forEach((btn) => {
+      btn.classList.toggle("is-running", Boolean(scenarioKey) && btn.dataset.scenario === scenarioKey);
+    });
+  }
+
+  function getLoadingPhaseText(secNum) {
+    if (secNum < 5) return "요청 전송 및 대화 내보내기 파싱 중...";
+    if (secNum < 18) return "MCP 코드 판정 (3분류 · 날짜/요일 검증 · 중복 병합)...";
+    if (secNum < 38) return "카카오 로컬 API · 링크 조회 및 .ics 생성 중...";
+    return "1턴 완결 마크다운 리포트 정리 중...";
+  }
+
+  async function callAgent(inputValue, userDisplayText, statusLabel, scenarioKey = "") {
     if (isBusy) return;
     isBusy = true;
+    setActiveScenario(scenarioKey);
     document.querySelectorAll(".quick-btn, .scenario-btn, .btn-send").forEach(b => b.disabled = true);
 
     appendUserBubble(userDisplayText, false);
     const body = document.getElementById("chatBody");
     const waitRow = document.createElement("div");
     waitRow.className = "msg-row bot";
-    waitRow.innerHTML = `<div class="bubble" id="waitBubble">⏳ 운영 엔드포인트 실시간 분석 중... <strong>0.0초</strong></div>`;
+    waitRow.innerHTML = `
+      <div class="bubble" id="waitBubble">
+        <div class="loading-card">
+          <div class="loading-top">
+            <span class="loading-title">
+              <span class="typing-dots"><span></span><span></span><span></span></span>
+              운영 엔드포인트 분석 중
+            </span>
+            <span class="loading-timer" id="waitTimer">0.0초</span>
+          </div>
+          <div class="loading-phase" id="waitPhase">요청 전송 및 대화 내보내기 파싱 중...</div>
+          <div class="loading-bar"></div>
+        </div>
+      </div>
+    `;
     body.appendChild(waitRow);
     body.scrollTop = body.scrollHeight;
 
     document.getElementById("statusTitle").textContent = statusLabel;
-    document.getElementById("httpBadge").textContent = "RUNNING";
+    setHttpBadge("RUNNING", "running");
     const startTs = performance.now();
     timerId = setInterval(() => {
-      const sec = ((performance.now() - startTs) / 1000).toFixed(1);
-      const wb = document.getElementById("waitBubble");
-      if (wb) wb.innerHTML = `⏳ 운영 엔드포인트 실시간 분석 중... <strong>${sec}초</strong>`;
+      const secNum = (performance.now() - startTs) / 1000;
+      const sec = secNum.toFixed(1);
+      const wt = document.getElementById("waitTimer");
+      const wp = document.getElementById("waitPhase");
+      if (wt) wt.textContent = `${sec}초`;
+      if (wp) wp.textContent = getLoadingPhaseText(secNum);
       document.getElementById("mTime").textContent = `${sec}초`;
-    }, 200);
+    }, 150);
 
     try {
       const res = await fetch("/api/run", {
@@ -1012,35 +2004,37 @@
 
       const sec = ((data.elapsed_ms || (performance.now() - startTs)) / 1000).toFixed(1);
       document.getElementById("mTime").textContent = `${sec}초`;
-      document.getElementById("httpBadge").textContent = data.ok ? `HTTP ${data.status_code} OK` : `ERR ${data.status_code}`;
+      setHttpBadge(data.ok ? `HTTP ${data.status_code} OK` : `ERR ${data.status_code}`, data.ok ? "ok" : "err");
       document.getElementById("statusTitle").textContent = data.ok ? `완료 · ${statusLabel}` : `오류 발생 (${data.error || data.status_code})`;
 
       const text = data.text || data.error || "응답이 비어 있습니다.";
-      const mapCount = (text.match(/place\.map\.kakao\.com/g) || []).length;
+      const uniqueMapUrls = new Set(text.match(/https?:\/\/(?:place\.)?map\.kakao\.com\/[^\s)]+/g) || []);
       const icsCount = (text.match(/BEGIN:VEVENT/g) || []).length;
-      document.getElementById("mMaps").textContent = mapCount > 0 ? `${mapCount}곳` : "0곳";
-      document.getElementById("mIcs").textContent = icsCount > 0 ? `${icsCount}개` : "0개";
-      renderActionBar(text);
+      document.getElementById("mMaps").textContent = `${uniqueMapUrls.size}곳`;
+      document.getElementById("mIcs").textContent = `${icsCount}개`;
 
+      renderActionBar(text);
       appendBotBubble(text, `서랍 비서 · 운영 엔드포인트 (${sec}초)`);
     } catch (err) {
       clearInterval(timerId);
       waitRow.remove();
-      document.getElementById("httpBadge").textContent = "ERROR";
+      setHttpBadge("ERROR", "err");
+      document.getElementById("statusTitle").textContent = "호출 오류 (API 프록시 연결 상태 확인)";
       appendBotBubble(`호출 중 오류가 발생했습니다: ${err.message}`, "시스템");
     } finally {
       isBusy = false;
+      setActiveScenario("");
       document.querySelectorAll(".quick-btn, .scenario-btn, .btn-send").forEach(b => b.disabled = false);
     }
   }
 
-  function runRawPrompt(prompt, label) {
-    callAgent(prompt, prompt, label);
+  function runRawPrompt(prompt, label, scenarioKey = "") {
+    callAgent(prompt, prompt, label, scenarioKey);
   }
 
   function runOrganize() {
     if (!storedRawExport && storedMemos.length === 0) {
-      runRawPrompt("샘플로 해보기", "내장 40건 샘플 1턴 전체 정리");
+      runRawPrompt("샘플로 해보기", "내장 40건 샘플 1턴 전체 정리", "s1");
       return;
     }
     const payload = buildExportFromMemos() + "\n\n전체 정리해줘";
@@ -1056,57 +2050,71 @@
     callAgent(payload, q, `맞춤 질문 · ${q}`);
   }
 
-  function askFromInput() {
-    const input = document.getElementById("msgInput");
-    const q = input.value.trim();
-    if (!q) return;
-    input.value = "";
-    runQuestion(q);
-  }
-
   function renderActionBar(mdText) {
     const bar = document.getElementById("actionBar");
     if (!bar) return;
     bar.innerHTML = "";
     const seen = new Set();
-    const linkRe = /\[([^\]]+)\]\((https?:\/\/(?:place\.map\.kakao\.com|calendar\.google\.com)[^)]+)\)/g;
+    const linkRe = /\[([^\]]+)\]\((https?:\/\/(?:(?:place\.)?map\.kakao\.com|calendar\.google\.com)[^)\s]+)\)/g;
     let m;
     while ((m = linkRe.exec(mdText)) !== null) {
       const url = m[2];
       if (seen.has(url)) continue;
       seen.add(url);
-      if (seen.size > 6) break;
+      if (seen.size > 5) break;
       const a = document.createElement("a");
-      a.className = "action-pill";
+      const isCal = url.includes("calendar.google.com");
+      a.className = "action-pill" + (isCal ? "" : " kakao");
       a.href = url;
       a.target = "_blank";
       a.rel = "noopener";
-      const isCal = url.includes("calendar.google.com");
       a.textContent = (isCal ? "📅 " : "📍 ") + m[1].slice(0, 14) + " ↗";
       bar.appendChild(a);
     }
-    const icsMatch = mdText.match(/```ics\s*([\s\S]*?)```/i);
-    if (icsMatch) {
-      const icsRaw = icsMatch[1].trim();
+
+    const summaryRaw = extractSummaryRaw(mdText);
+    if (summaryRaw) {
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "action-pill copy";
+      copyBtn.textContent = "📋 한 장 요약 복사";
+      copyBtn.onclick = () => copyToClipboard(summaryRaw, "📋 나챗방 복붙용 요약을 복사했습니다.");
+      bar.appendChild(copyBtn);
+    }
+
+    const icsRaw = extractIcsRaw(mdText);
+    if (icsRaw) {
       const btn = document.createElement("button");
       btn.className = "action-pill ics";
       btn.textContent = "⬇ .ics 캘린더 저장";
-      btn.onclick = () => {
-        const blob = new Blob([icsRaw], { type: "text/calendar;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "nachaetbang_schedule.ics";
-        a.click();
-        URL.revokeObjectURL(url);
-      };
+      btn.onclick = () => downloadIcsFile(icsRaw);
       bar.appendChild(btn);
     }
   }
 
-  async function runSampleQuestion(q, label) {
+  async function runSampleQuestion(q, label, scenarioKey = "") {
     if (isBusy) return;
     if (!storedRawExport && storedMemos.length === 0) {
+      try {
+        const res = await fetch("/api/sample");
+        const data = await res.json();
+        if (data.ok) {
+          storedRawExport = data.content;
+          storedFileName = "sample_nachaetbang.txt";
+          storedMemos = [];
+          updateCounters();
+        }
+      } catch {
+        // Fallback: send sample prefix directly
+        callAgent(`샘플에서 ${q}`, q, label, scenarioKey);
+        return;
+      }
+    }
+    const payload = buildExportFromMemos() + `\n\n${q}`;
+    callAgent(payload, q, label, scenarioKey);
+  }
+
+  async function loadSampleIntoDrawer() {
+    try {
       const res = await fetch("/api/sample");
       const data = await res.json();
       if (data.ok) {
@@ -1114,22 +2122,13 @@
         storedFileName = "sample_nachaetbang.txt";
         storedMemos = [];
         updateCounters();
+        appendBotBubble("📂 심사용 나챗방 40건(`sample_nachaetbang.txt`, 기준일 2026-12-14)을 서랍에 불러왔습니다. 이제 **[서랍 전체 정리]**나 **[이번 주 마감]** 버튼을 눌러 보세요!", "서랍 준비 완료");
+        document.getElementById("statusTitle").textContent = "심사용 40건 보관 완료 · 정리 또는 맞춤 질문 대기 중";
+        setHttpBadge("LOADED", "ok");
+        showToast("📂 심사용 40건 샘플을 서랍에 불러왔습니다.");
       }
-    }
-    const payload = buildExportFromMemos() + `\n\n${q}`;
-    callAgent(payload, q, label);
-  }
-
-  async function loadSampleIntoDrawer() {
-    const res = await fetch("/api/sample");
-    const data = await res.json();
-    if (data.ok) {
-      storedRawExport = data.content;
-      storedFileName = "sample_nachaetbang.txt";
-      storedMemos = [];
-      updateCounters();
-      appendBotBubble("📂 심사용 나챗방 40건(`sample_nachaetbang.txt`, 기준일 2026-12-14)을 서랍에 불러왔습니다. 이제 **[서랍 전체 정리]**나 **[이번 주 마감]** 버튼을 눌러 보세요!", "서랍 준비 완료");
-      document.getElementById("statusTitle").textContent = "심사용 40건 보관 완료 · 정리 또는 맞춤 질문 대기 중";
+    } catch {
+      showToast("⚠️ 로컬 프록시(start_demo.ps1)가 실행 중인지 확인해 주세요.");
     }
   }
 
@@ -1139,14 +2138,18 @@
       "12/18 성수 연말 빈티지 팝업 마감",
       "12월 6일 토 결혼식 (민수)"
     ];
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = formatLocalIsoDate(now);
+    const timeText = formatKoTime(now);
     samples.forEach((s) => {
-      storedMemos.push({ saved_on: today, text: s });
+      storedMemos.push({ saved_on: today, saved_time: timeText, text: s });
       appendUserBubble(s, true);
     });
     updateCounters();
     switchTab("drawer");
     document.getElementById("statusTitle").textContent = `실시간 메모 3건 보관됨 (AI 미호출 · [서랍 전체 정리] 클릭 시 호출)`;
+    setHttpBadge("LOCAL +3", "ok");
+    showToast("✓ 새 메모 3건을 AI 호출 없이 서랍에 보관했습니다.");
   }
 
   function runQA03() {
@@ -1155,11 +2158,11 @@
       "여기도 저장해두자 https://test-b.invalid/927145",
       "이것도 잊지 말고 확인하기 https://test-c.invalid/628391"
     ].join("\n");
-    callAgent(qa03, qa03, "시연 6 · 접근 불가 가짜 링크 3줄 (환각 방지)");
+    callAgent(qa03, qa03, "시연 6 · 접근 불가 가짜 링크 3줄 (환각 방지)", "s6");
   }
 
   function handleFileUpload(ev) {
-    const file = ev.target.files[0];
+    const file = ev.target.files && ev.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -1169,8 +2172,13 @@
       updateCounters();
       switchTab("drawer");
       appendBotBubble(`📎 \`${file.name}\` 파일을 서랍에 불러왔습니다. **[서랍 전체 정리]** 또는 맞춤 질문을 입력해 주세요.`, "파일 준비 완료");
+      document.getElementById("statusTitle").textContent = `파일 첨부 완료 · ${file.name}`;
+      setHttpBadge("FILE READY", "ok");
+      showToast(`📎 ${file.name} 파일을 불러왔습니다.`);
     };
     reader.readAsText(file, "utf-8");
+    // 같은 파일을 초기화 후 다시 첨부할 수 있도록 input 초기화
+    ev.target.value = "";
   }
 
   function resetDrawer() {
@@ -1178,10 +2186,13 @@
     storedFileName = "";
     storedMemos = [];
     updateCounters();
+    const fileInput = document.getElementById("fileInput");
+    if (fileInput) fileInput.value = "";
     const bar = document.getElementById("actionBar");
     if (bar) bar.innerHTML = "";
+    const now = new Date();
     document.getElementById("chatBody").innerHTML = `
-      <div class="date-chip">오늘 · 나와의 채팅 서랍</div>
+      <div class="date-chip" id="todayDateChip">${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${KO_DAYS[now.getDay()]} · 나와의 채팅 서랍</div>
       <div class="msg-row bot">
         <div class="bubble">서랍을 비웠습니다. 새 메모·링크를 보내 두거나 우측 시연 시나리오 버튼을 눌러 시작해 보세요.</div>
         <div class="msg-meta">서랍 비서</div>
@@ -1190,8 +2201,9 @@
     document.getElementById("mTime").textContent = "-";
     document.getElementById("mMaps").textContent = "-";
     document.getElementById("mIcs").textContent = "-";
-    document.getElementById("httpBadge").textContent = "READY";
-    document.getElementById("statusTitle").textContent = "대기 중";
+    setHttpBadge("READY");
+    document.getElementById("statusTitle").textContent = "대기 중 · 시나리오를 누르거나 채팅창에 입력하세요";
+    showToast("대화 및 서랍 보관함을 초기화했습니다.");
   }
 </script>
 </body>

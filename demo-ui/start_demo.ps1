@@ -15,6 +15,8 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
 $IndexPath = Join-Path $ScriptDir "index.html"
 $SamplePath = Join-Path $RepoRoot "sample_nachaetbang.txt"
+$LocalFontsDir = Join-Path $ScriptDir "fonts"
+$FontsDir = if (Test-Path $LocalFontsDir) { $LocalFontsDir } else { Join-Path $RepoRoot "front\public\fonts" }
 
 $ApiKey = $env:AGENTBUILDER_API_KEY
 if ([string]::IsNullOrWhiteSpace($ApiKey)) {
@@ -68,6 +70,24 @@ function Send-Response {
     $Response.OutputStream.Close()
 }
 
+function Send-BinaryResponse {
+    param(
+        [System.Net.HttpListenerResponse]$Response,
+        [int]$StatusCode,
+        [string]$ContentType,
+        [byte[]]$Bytes,
+        [string]$CacheControl = "public, max-age=86400"
+    )
+    $Response.StatusCode = $StatusCode
+    $Response.ContentType = $ContentType
+    if ($CacheControl) {
+        $Response.Headers["Cache-Control"] = $CacheControl
+    }
+    $Response.ContentLength64 = $Bytes.Length
+    $Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
+    $Response.OutputStream.Close()
+}
+
 try {
     while ($Listener.IsListening) {
         $context = $Listener.GetContext()
@@ -79,6 +99,20 @@ try {
             if ($req.HttpMethod -eq "GET" -and ($path -eq "/" -or $path -eq "/index.html")) {
                 $html = [System.IO.File]::ReadAllText($IndexPath, [System.Text.Encoding]::UTF8)
                 Send-Response -Response $res -StatusCode 200 -ContentType "text/html" -Body $html
+            }
+            elseif ($req.HttpMethod -eq "GET" -and $path -eq "/api/health") {
+                $json = @{ ok = $true; endpoint = $EndpointUrl; has_api_key = $true; runtime = "local-ps1" } | ConvertTo-Json -Compress
+                Send-Response -Response $res -StatusCode 200 -ContentType "application/json" -Body $json
+            }
+            elseif ($req.HttpMethod -eq "GET" -and $path -match "^/fonts/([A-Za-z0-9_-]+\.woff2)$") {
+                $fontName = $Matches[1]
+                $fontPath = Join-Path $FontsDir $fontName
+                if (Test-Path $fontPath) {
+                    $fontBytes = [System.IO.File]::ReadAllBytes($fontPath)
+                    Send-BinaryResponse -Response $res -StatusCode 200 -ContentType "font/woff2" -Bytes $fontBytes
+                } else {
+                    Send-Response -Response $res -StatusCode 404 -ContentType "text/plain" -Body "Font Not Found"
+                }
             }
             elseif ($req.HttpMethod -eq "GET" -and $path -eq "/api/sample") {
                 if (Test-Path $SamplePath) {
