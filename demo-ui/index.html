@@ -406,29 +406,6 @@
     border-radius: 999px;
     font-variant-numeric: tabular-nums;
   }
-  .loading-phase {
-    font-size: 11px;
-    color: #475569;
-  }
-  .loading-bar {
-    height: 4px;
-    border-radius: 999px;
-    background: #e2e8f0;
-    overflow: hidden;
-  }
-  .loading-bar::after {
-    content: "";
-    display: block;
-    width: 42%;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #3b82f6, #06b6d4);
-    animation: shimmerSlide 1.3s infinite ease-in-out;
-  }
-  @keyframes shimmerSlide {
-    0% { transform: translateX(-110%); }
-    100% { transform: translateX(260%); }
-  }
 
   /* Markdown rendering inside bot bubble */
   .md-out h2 {
@@ -1878,13 +1855,6 @@
     });
   }
 
-  function getLoadingPhaseText(secNum) {
-    if (secNum < 5) return "요청 전송 및 대화 내보내기 파싱 중...";
-    if (secNum < 18) return "MCP 코드 판정 (3분류 · 날짜/요일 검증 · 중복 병합)...";
-    if (secNum < 38) return "카카오 로컬 API · 링크 조회 및 .ics 생성 중...";
-    return "1턴 완결 마크다운 리포트 정리 중...";
-  }
-
   async function callAgent(inputValue, userDisplayText, statusLabel, scenarioKey = "") {
     if (isBusy) return;
     isBusy = true;
@@ -1905,8 +1875,6 @@
             </span>
             <span class="loading-timer" id="waitTimer">0.0초</span>
           </div>
-          <div class="loading-phase" id="waitPhase">요청 전송 및 대화 내보내기 파싱 중...</div>
-          <div class="loading-bar"></div>
         </div>
       </div>
     `;
@@ -1917,12 +1885,9 @@
     setHttpBadge("RUNNING", "running");
     const startTs = performance.now();
     timerId = setInterval(() => {
-      const secNum = (performance.now() - startTs) / 1000;
-      const sec = secNum.toFixed(1);
+      const sec = ((performance.now() - startTs) / 1000).toFixed(1);
       const wt = document.getElementById("waitTimer");
-      const wp = document.getElementById("waitPhase");
       if (wt) wt.textContent = `${sec}초`;
-      if (wp) wp.textContent = getLoadingPhaseText(secNum);
       document.getElementById("mTime").textContent = `${sec}초`;
     }, 150);
 
