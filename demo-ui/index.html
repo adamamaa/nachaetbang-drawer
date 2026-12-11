@@ -803,58 +803,6 @@
     border-radius: 4px;
   }
 
-  /* Live Endpoint Strip */
-  .endpoint-strip {
-    background: var(--panel-surface);
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    padding: 9px 13px;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .endpoint-url-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .endpoint-label {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: var(--text-muted);
-  }
-  .endpoint-url {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: #38bdf8;
-    word-break: break-all;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .chip {
-    font-size: 10.5px;
-    font-weight: 600;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    color: #e2e8f0;
-    padding: 2.5px 7.5px;
-    border-radius: 6px;
-  }
-  .chip.highlight {
-    background: rgba(56, 189, 248, 0.12);
-    border-color: rgba(56, 189, 248, 0.32);
-    color: #7dd3fc;
-  }
-
   .tab-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1302,18 +1250,6 @@
           메모·링크를 보내 두면 AI 호출 없이 자동 보관되고, 질문 시 Be My Agent 운영 엔드포인트가 일정·카카오맵·<code>.ics</code>로 꺼내 드립니다.
         </p>
 
-        <div class="endpoint-strip">
-          <div class="endpoint-url-wrap">
-            <span class="endpoint-label">Production Endpoint</span>
-            <span class="endpoint-url" id="endpointUrlText">https://nachaetbang-drawer-110edc.agent.be-myagent.ai/agent/v1/run</span>
-          </div>
-          <div class="chips">
-            <span class="chip highlight">Release 1.0.0</span>
-            <span class="chip">MCP 1.0.6</span>
-            <span class="chip">1턴 완결</span>
-          </div>
-        </div>
-
         <div class="tab-bar">
           <button class="tab-btn active" id="tabBtnScenarios" onclick="switchTab('scenarios')">🎬 시연 시나리오 (6종)</button>
           <button class="tab-btn" id="tabBtnDrawer" onclick="switchTab('drawer')">📂 서랍 보관함 (<span id="tabDrawerCount">0</span>)</button>
@@ -1517,12 +1453,10 @@
 
   async function checkProxyHealth() {
     const kicker = document.getElementById("proxyKicker");
-    const urlEl = document.getElementById("endpointUrlText");
     try {
       const res = await fetch("/api/health");
       if (!res.ok) throw new Error("not ok");
       const data = await res.json();
-      if (data.endpoint && urlEl) urlEl.textContent = data.endpoint;
       if (kicker) {
         if (data.has_api_key === false) {
           kicker.classList.add("warn");
