@@ -2032,14 +2032,27 @@
   }
 
   function addLiveDemoMemos() {
-    const samples = [
-      "성수 어니언 카페 빵 맛집 꼭 가보기",
-      "12/18 성수 연말 빈티지 팝업 마감",
-      "12월 6일 토 결혼식 (민수)"
-    ];
     const now = new Date();
     const today = formatLocalIsoDate(now);
     const timeText = formatKoTime(now);
+    const shortDays = ["일", "월", "화", "수", "목", "금", "토"];
+
+    const d3 = new Date(now.getTime() + 3 * 86400000);
+    const d3Expr = d3.getFullYear() === now.getFullYear()
+      ? `${d3.getMonth() + 1}/${d3.getDate()}`
+      : `${d3.getFullYear()}/${d3.getMonth() + 1}/${d3.getDate()}`;
+
+    const d5 = new Date(now.getTime() + 5 * 86400000);
+    const wrongDay = shortDays[(d5.getDay() + 1) % 7];
+    const d5Expr = d5.getFullYear() === now.getFullYear()
+      ? `${d5.getMonth() + 1}월 ${d5.getDate()}일 ${wrongDay}`
+      : `${d5.getFullYear()}년 ${d5.getMonth() + 1}월 ${d5.getDate()}일 ${wrongDay}`;
+
+    const samples = [
+      "익선동 청수당 카페 꼭 가보기",
+      `${d3Expr} 한남동 겨울 팝업 전시 마감`,
+      `${d5Expr} 송년회 모임`
+    ];
     samples.forEach((s) => {
       storedMemos.push({ saved_on: today, saved_time: timeText, text: s });
       appendUserBubble(s, true);
