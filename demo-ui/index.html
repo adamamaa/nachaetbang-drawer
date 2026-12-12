@@ -1815,6 +1815,67 @@
     setHttpBadge("SAVED", "ok");
   }
 
+  function maskSensitiveText(text) {
+    // URL 내부 숫자·계정 ID는 절대 건드리지 않도록 먼저 토큰화
+    const urls = [];
+    let safe = String(text).replace(/https?:\/\/\S+/g, (u) => {
+      const idx = urls.length;
+      urls.push(u);
+      return `@@URL_TOKEN_${idx}@@`;
+    });
+
+    safe = safe
+      .replace(/\b\d{6}-[1-4]\d{6}\b/g, "[주민번호]")
+      .replace(/\b(?:\d{4}[-\s]){3}\d{4}\b/g, "[카드번호]")
+      .replace(/\b01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}\b/g, "[연락처]")
+      .replace(/\b0(?:2|[3-6][1-5])[-\s.]?\d{3,4}[-\s.]?\d{4}\b/g, "[전화번호]")
+      .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "[이메일]")
+      .replace(/\b\d{3,4}-\d{2,6}-\d{4,7}\b/g, "[계좌번호]");
+
+    return safe.replace(/@@URL_TOKEN_(\d+)@@/g, (_, idx) => urls[Number(idx)]);
+  }
+
+  function sanitizeAndTrimExport(rawText) {
+    const normalized = String(rawText || "").replace(/\r\n/g, "\n");
+    const lines = normalized.split("\n");
+    const MAX_KEEP_LINES = 80;
+    const isDateDivider = (l) => /-{3,}\s*\d{4}\s*[년.]\s*\d{1,2}\s*[월.]\s*\d{1,2}\s*[일.]/.test(l) || /^\d{4}년\s*\d{1,2}월\s*\d{1,2}일\s*[월화수목금토일]요일/.test(l.trim());
+
+    let trimmed = normalized;
+    if (lines.length > 90) {
+      // 상단 헤더(대화 제목, 저장한 날짜) 보존
+      const header = [];
+      let headerEnd = 0;
+      for (let i = 0; i < Math.min(4, lines.length); i++) {
+        const l = lines[i].trim();
+        if (i < 2 || !l || /저장한 날짜|Date Saved|카카오톡 대화/i.test(l)) {
+          header.push(lines[i]);
+          headerEnd = i + 1;
+        } else {
+          break;
+        }
+      }
+      const startIdx = Math.max(headerEnd, lines.length - MAX_KEEP_LINES);
+      const tail = lines.slice(startIdx);
+      // 잘린 첫 줄 바로 위 가장 가까운 날짜 구분선 찾아서 보존
+      let prevDivider = "";
+      if (!tail.some(isDateDivider) || !isDateDivider(tail[0] || "")) {
+        for (let i = startIdx - 1; i >= headerEnd; i--) {
+          if (isDateDivider(lines[i])) {
+            prevDivider = lines[i];
+            break;
+          }
+        }
+      }
+      const parts = [...header];
+      if (prevDivider) parts.push(prevDivider);
+      parts.push(...tail);
+      trimmed = parts.join("\n");
+    }
+
+    return maskSensitiveText(trimmed);
+  }
+
   function buildExportFromMemos() {
     const now = new Date();
     const y = now.getFullYear();
@@ -1829,8 +1890,9 @@
     const dateBanner = `--------------- ${y}년 ${Number(m)}월 ${Number(d)}일 ${weekday} ---------------`;
 
     if (storedRawExport) {
-      if (extraLines.length === 0) return storedRawExport;
-      return storedRawExport.trimEnd() + `\n${dateBanner}\n` + extraLines.join("\n");
+      const baseExport = sanitizeAndTrimExport(storedRawExport);
+      if (extraLines.length === 0) return baseExport;
+      return baseExport.trimEnd() + `\n${dateBanner}\n` + maskSensitiveText(extraLines.join("\n"));
     }
     const lines = [
       "나와의 채팅 님과 카카오톡 대화",
@@ -1839,7 +1901,7 @@
       dateBanner,
       ...extraLines
     ];
-    return lines.join("\n");
+    return maskSensitiveText(lines.join("\n"));
   }
 
   function setHttpBadge(label, state = "") {
